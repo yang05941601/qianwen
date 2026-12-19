@@ -676,9 +676,9 @@ body.is-booting .view { visibility: hidden !important; opacity: 0 !important; }
 .ritual-view[data-phase="rising"] .flying-stick { transform: translate(-50%, -2%) rotate(4.5deg); }
 .ritual-view[data-phase="result"] .flying-stick { transform: translate(-50%, -2%) rotate(4.5deg); }
 
-/* 摇晃关键帧：底座为原点，三次渐弱摆动，约 1.75s */
+/* 摇晃关键帧：底座为原点，约 3s 的渐强再渐弱摆动，让祈愿多停留一刻 */
 .ritual-view[data-phase="drawing"] .tube-art {
-  animation: tubeShake 1.75s cubic-bezier(.36, .06, .36, .96) both;
+  animation: tubeShake 3s cubic-bezier(.36, .06, .36, .96) both;
 }
 .ritual-view[data-phase="rising"] .tube-art {
   animation: tubeSettle .7s var(--ease-silk) both;
@@ -690,15 +690,20 @@ body.is-booting .view { visibility: hidden !important; opacity: 0 !important; }
 
 @keyframes tubeShake {
   0%   { transform: rotate(0deg) translateY(0); }
-  7%   { transform: rotate(-6.5deg) translateY(-3px); }
-  17%  { transform: rotate(5.5deg) translateY(-5px); }
-  27%  { transform: rotate(-7deg) translateY(-3px); }
-  39%  { transform: rotate(5deg) translateY(-6px); }
-  51%  { transform: rotate(-5.8deg) translateY(-4px); }
-  63%  { transform: rotate(4deg) translateY(-5px); }
-  75%  { transform: rotate(-3.4deg) translateY(-3px); }
-  87%  { transform: rotate(2.2deg) translateY(-2px); }
-  95%  { transform: rotate(-1deg) translateY(0); }
+  4%   { transform: rotate(-5.4deg) translateY(-3px); }
+  10%  { transform: rotate(5.6deg) translateY(-5px); }
+  17%  { transform: rotate(-6.8deg) translateY(-3px); }
+  24%  { transform: rotate(5.8deg) translateY(-6px); }
+  31%  { transform: rotate(-6.5deg) translateY(-3px); }
+  38%  { transform: rotate(5.6deg) translateY(-6px); }
+  46%  { transform: rotate(-5.9deg) translateY(-4px); }
+  54%  { transform: rotate(4.9deg) translateY(-5px); }
+  62%  { transform: rotate(-5.1deg) translateY(-3px); }
+  70%  { transform: rotate(4.2deg) translateY(-4px); }
+  78%  { transform: rotate(-3.7deg) translateY(-2px); }
+  85%  { transform: rotate(2.8deg) translateY(-3px); }
+  91%  { transform: rotate(-1.9deg) translateY(-1px); }
+  96%  { transform: rotate(.9deg) translateY(0); }
   100% { transform: rotate(0deg) translateY(0); }
 }
 @keyframes tubeSettle {
@@ -848,31 +853,31 @@ body.is-booting .view { visibility: hidden !important; opacity: 0 !important; }
   margin-top: clamp(7px, 1.2vh, 11px);
   padding: 5px 9px;
   border-radius: 99px;
-  color: rgba(44, 44, 44, .43);
+  color: rgba(44, 44, 44, .56);
   font-family: var(--font-serif);
   font-size: clamp(10px, .8vw, 11.5px);
   letter-spacing: .06em;
   white-space: nowrap;
-  transition: color .22s ease, background .22s ease;
+  transition: color .22s ease, background .22s ease, opacity .22s ease;
 }
 .motion-hint .icon { width: 14px; height: 14px; }
-.motion-hint:hover { color: var(--cinnabar); background: rgba(255, 249, 238, .46); }
 .motion-hint.is-ready { color: var(--gold-deep); }
-.motion-hint.is-ready:hover { color: var(--cinnabar); }
-.motion-hint[data-state="awaiting-gesture"],
-.motion-hint[data-state="needs-permission"] {
+.motion-hint:disabled {
+  cursor: default;
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+.motion-hint[data-state="needs-permission"],
+.motion-hint[data-state="denied"] {
   color: var(--cinnabar);
   background: rgba(178, 34, 34, .055);
   box-shadow: inset 0 0 0 1px rgba(178, 34, 34, .18);
+  cursor: pointer;
 }
-.motion-hint[data-state="awaiting-gesture"]:hover,
-.motion-hint[data-state="needs-permission"]:hover { background: rgba(178, 34, 34, .09); }
-.motion-hint[data-state="requesting"] { opacity: .62; }
-.motion-hint[data-state="denied"] {
-  color: rgba(44, 44, 44, .5);
-  box-shadow: inset 0 0 0 1px rgba(44, 44, 44, .14);
-}
-.motion-hint:focus-visible { outline: 1.5px solid var(--cinnabar); outline-offset: 3px; }
+.motion-hint[data-state="needs-permission"]:not(:disabled):hover,
+.motion-hint[data-state="denied"]:not(:disabled):hover { background: rgba(178, 34, 34, .1); }
+.motion-hint[data-state="requesting"]:disabled { opacity: .62; }
+.motion-hint:not(:disabled):focus-visible { outline: 1.5px solid var(--cinnabar); outline-offset: 3px; }
 
 /* ============================== 灵签详情卡 ============================== */
 
@@ -1913,9 +1918,9 @@ body.is-ready .result-view.is-active .grade-seal { animation: sealPress .55s .28
             <button class="draw-btn" id="drawBtn" type="button">
               <span id="drawBtnLabel">开始求签</span>
             </button>
-            <button class="motion-hint" id="motionBtn" type="button" aria-label="开启摇一摇求签，也可以直接点击签筒">
+            <button class="motion-hint" id="motionBtn" type="button" disabled aria-label="摇一摇已默认开启，首次轻触屏幕时请允许运动与方向权限；桌面端可点击签筒求签">
               <svg class="icon" aria-hidden="true"><use href="#icon-shake"></use></svg>
-              <span id="motionText">亦可轻摇手机 · 或轻点签筒</span>
+              <span id="motionText">摇一摇已开启 · 轻触唤醒竹声</span>
             </button>
           </div>
 
@@ -2392,7 +2397,7 @@ const FORTUNES = [
   const STORAGE_KEY = 'wenqian.daily.v1';
   const SOUND_KEY = 'wenqian.sound.v1';
   const LAST_KEY = 'wenqian.last.v1';
-  const DRAW_SHAKE_MS = 1750;
+  const DRAW_SHAKE_MS = 3000;
   const RISE_HOLD_MS = 1120;
   const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
   const POSTER_FONT_KAI = '"STKaiti","KaiTi","Kaiti SC","KaiTi_GB2312","FangSong","STFangsong","Noto Serif CJK SC","Songti SC","SimSun",serif';
@@ -2450,9 +2455,8 @@ const FORTUNES = [
   let audioUnlocked = false;
 
   let motionAttached = false;
-  let motionStatus = 'idle';        // awaiting-gesture → needs-permission → requesting → ready / denied
+  let motionStatus = 'idle';        // needs-permission → requesting → ready / denied；desktop / unsupported
   let motionRequestInFlight = null;
-  let motionAutoAttempted = false;
   let lastAcc = null;
   let lastMotionAt = 0;
   let lastShakeAt = 0;
@@ -2777,7 +2781,7 @@ const FORTUNES = [
 
   function startDraw(source) {
     if (state !== 'idle') return;
-    // 点击签筒 / 按钮时这里处在用户手势内；摇晃触发时音频已在首次轻触时解锁。
+    // 点击签筒 / 按钮时这里处在用户手势内；摇晃触发前已由首次轻触解锁并唤醒竹声。
     unlockAudioOnGesture();
 
     state = 'drawing';
@@ -3534,13 +3538,55 @@ const FORTUNES = [
 
   /* ============================== Web Audio 竹声 ============================== */
 
+  function configureSafariAudioSession() {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    } catch (error) { /* Audio Session API 不可用或被策略限制时静默降级 */ }
+  }
+
+  function releaseSafariAudioSession() {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type === 'playback') {
+        navigator.audioSession.type = 'auto';
+      }
+    } catch (error) { /* 忽略 */ }
+  }
+
+  function markAudioUnlocked(ctx) {
+    if (!ctx || ctx.state !== 'running') return;
+    if (!audioUnlocked) {
+      audioUnlocked = true;
+      // 竹声刚醒来就清掉摇一摇节流：首次轻触后可以直接摇动，不必再空等。
+      lastShakeAt = 0;
+      lastAcc = null;
+      lastMotionAt = 0;
+    }
+    if (motionStatus === 'ready') applyMotionUI();
+  }
+
+  function resumeAudioContext(ctx) {
+    if (!ctx) return;
+    if (ctx.state === 'running') { markAudioUnlocked(ctx); return; }
+    if (typeof ctx.resume !== 'function') return;
+    try {
+      const resumed = ctx.resume();
+      if (resumed && typeof resumed.then === 'function') {
+        resumed.then(function () { markAudioUnlocked(ctx); }).catch(function () {});
+      }
+    } catch (error) { /* 忽略；由后续用户手势或 unlockAudioOnGesture 重试 */ }
+  }
+
   function getAudioEngine() {
     if (!soundOn) return null;
     const AudioCtor = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtor) return null;
     try {
+      // Safari 默认使用 ambient 音频会话，硬件静音键打开时 Web Audio 无声。
+      // 在创建 / 恢复 AudioContext 之前切到 playback（Safari 16.4+），手势内解锁才可靠。
+      configureSafariAudioSession();
       if (!audioCtx) {
         audioCtx = new AudioCtor();
+        audioCtx.addEventListener('statechange', function () { markAudioUnlocked(audioCtx); });
         sfxBus = audioCtx.createGain();
         sfxBus.gain.value = 1;
         sfxBus.connect(audioCtx.destination);
@@ -3553,16 +3599,8 @@ const FORTUNES = [
           data[i] = (Math.random() * 2 - 1) * decay;
         }
       }
-      if (audioCtx.state === 'running') {
-        audioUnlocked = true;
-      } else if (audioCtx.state === 'suspended') {
-        const promise = audioCtx.resume();
-        if (promise && typeof promise.then === 'function') {
-          promise.then(function () {
-            if (audioCtx && audioCtx.state === 'running') audioUnlocked = true;
-          }).catch(function () {});
-        }
-      }
+      if (audioCtx.state === 'running') markAudioUnlocked(audioCtx);
+      else resumeAudioContext(audioCtx); // 含 Safari 的 suspended / interrupted 与切页后的状态恢复
       if (sfxBus) sfxBus.gain.value = soundOn ? 1 : 0;
       return audioCtx;
     } catch (error) {
@@ -3571,33 +3609,19 @@ const FORTUNES = [
   }
 
   // 浏览器只允许在「用户手势」内解锁声音。此函数必须在 pointerdown / click / 按钮回调中调用。
-  // 除 resume() 外，还在手势内播放一个极短的静音 BufferSource：
+  // 除 resume() 外，还在手势内创建一个极短的静音 BufferSource：
   // 这是旧版 iOS Safari / 微信内置浏览器解锁 Web Audio 所必需的。
   function unlockAudioOnGesture() {
     if (!soundOn) return null;
     const ctx = getAudioEngine();
     if (!ctx) return null;
-    if (ctx.state === 'running') {
-      audioUnlocked = true;
-      return ctx;
-    }
-    if (typeof ctx.resume === 'function') {
-      try {
-        const resumed = ctx.resume();
-        if (resumed && typeof resumed.then === 'function') {
-          resumed.then(function () {
-            if (ctx.state === 'running') audioUnlocked = true;
-          }).catch(function () {});
-        }
-      } catch (error) { /* 忽略；下面仍可尝试静音缓冲解锁 */ }
-    }
+    if (ctx.state === 'running') markAudioUnlocked(ctx);
+    else resumeAudioContext(ctx);
     try {
       const silence = ctx.createBufferSource();
       silence.buffer = ctx.createBuffer(1, 1, ctx.sampleRate || 22050);
       silence.connect(ctx.destination);
-      silence.onended = function () {
-        if (ctx.state === 'running') audioUnlocked = true;
-      };
+      silence.onended = function () { markAudioUnlocked(ctx); };
       silence.start(0);
     } catch (error) { /* 浏览器不支持时静默降级 */ }
     return ctx;
@@ -3653,16 +3677,17 @@ const FORTUNES = [
     const ctx = getAudioEngine();
     if (!ctx) return;
     const start = ctx.currentTime + .06;
+    const shakeSeconds = DRAW_SHAKE_MS / 1000;
     let offset = 0;
     let count = 0;
-    while (offset < 1.46 && count < 20) {
-      scheduleClack(ctx, start + offset, .07 + Math.random() * .06, .82 + Math.random() * .42);
+    while (offset < shakeSeconds - .28 && count < 36) {
+      scheduleClack(ctx, start + offset, .095 + Math.random() * .07, .82 + Math.random() * .42);
       offset += .08 + Math.random() * .115;
       count += 1;
     }
     // 摇晃收势：一根竹签落定的清响
-    scheduleClack(ctx, start + 1.59, .13, .9);
-    scheduleClack(ctx, start + 1.65, .06, 1.13);
+    scheduleClack(ctx, start + shakeSeconds - .17, .17, .9);
+    scheduleClack(ctx, start + shakeSeconds - .11, .08, 1.13);
   }
 
   function playRevealChime() {
@@ -3674,7 +3699,7 @@ const FORTUNES = [
       const t = ctx.currentTime + .04 + note[1];
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(.0001, t);
-      gain.gain.exponentialRampToValueAtTime(.06, t + .025);
+      gain.gain.exponentialRampToValueAtTime(.08, t + .025);
       gain.gain.exponentialRampToValueAtTime(.0001, t + 1.45);
       gain.connect(sfxBus);
 
@@ -3709,9 +3734,10 @@ const FORTUNES = [
     applySoundUI();
     if (soundOn) {
       unlockAudioOnGesture();
-      if (audioCtx) scheduleClack(audioCtx, audioCtx.currentTime + .02, .08, 1.06);
+      if (audioCtx) scheduleClack(audioCtx, audioCtx.currentTime + .02, .11, 1.06);
       showToast('竹声音效已开启');
     } else {
+      releaseSafariAudioSession();
       if (audioCtx && sfxBus) {
         try { sfxBus.gain.value = 0; } catch (error) { /* 忽略 */ }
       }
@@ -3732,40 +3758,42 @@ const FORTUNES = [
   }
 
   function applyMotionUI() {
+    // 摇一摇默认开启：就绪 / 桌面态是不可点击的说明；只有 iOS 待授权或曾拒绝时，
+    // 提示才作为「允许 / 重试」入口。页面不提供关闭摇一摇的开关。
+    const readyLabel = (soundOn && !audioUnlocked)
+      ? '摇一摇已开启 · 轻触唤醒竹声'
+      : '摇一摇已开启 · 轻摇手机求签';
     const labels = {
-      'awaiting-gesture': '轻触屏幕开启摇一摇',
-      'needs-permission': '轻触屏幕开启摇一摇',
+      'needs-permission': '摇一摇已开启 · 轻触时请允许权限',
       'requesting': '正在等待运动权限…',
-      'ready': '摇一摇已就绪 · 轻摇手机求签',
-      'denied': '摇一摇未授权 · 点此重试',
+      'ready': readyLabel,
+      'denied': '摇一摇需授权 · 轻触此处重试',
       'desktop': '亦可轻摇手机 · 或轻点签筒',
       'unsupported': '亦可轻摇手机 · 或轻点签筒'
     };
     const ariaLabels = {
-      'awaiting-gesture': '轻触屏幕任意处，开启摇一摇求签',
-      'needs-permission': '轻触屏幕任意处，授权后即可摇一摇求签',
+      'needs-permission': '摇一摇已开启。首次轻触屏幕时会请求运动与方向权限，请选择允许',
       'requesting': '正在等待运动与方向权限',
-      'ready': '摇一摇已就绪，轻摇手机即可求签',
-      'denied': '摇一摇未授权，点此重试；也可以在浏览器网站设置中允许运动与方向',
-      'desktop': '手机端可轻摇手机求签，也可以直接点击签筒',
-      'unsupported': '手机端可轻摇手机求签，也可以直接点击签筒'
+      'ready': readyLabel + '。摇一摇已默认开启，无需也无法关闭',
+      'denied': '摇一摇尚未获得运动与方向权限，轻触此处重试；也可以在浏览器网站设置中允许运动与方向',
+      'desktop': '手机端摇一摇默认开启，轻摇手机即可求签；电脑端请点击签筒或开始求签',
+      'unsupported': '手机端摇一摇默认开启，轻摇手机即可求签；电脑端请点击签筒或开始求签'
     };
     const status = labels[motionStatus] ? motionStatus : 'unsupported';
+    const needsAction = status === 'needs-permission' || status === 'denied';
     motionBtn.dataset.state = status;
     motionBtn.classList.toggle('is-ready', status === 'ready');
+    motionBtn.disabled = !needsAction;
     if (status === 'requesting') motionBtn.setAttribute('aria-busy', 'true');
     else motionBtn.removeAttribute('aria-busy');
     motionBtn.setAttribute('aria-label', ariaLabels[status]);
     motionText.textContent = labels[status];
   }
 
-  function attachMotion() {
+  function armMotion() {
     if (motionAttached) return;
     window.addEventListener('devicemotion', handleDeviceMotion, { passive: true });
     motionAttached = true;
-    motionStatus = 'ready';
-    motionAutoAttempted = true;
-    applyMotionUI();
   }
 
   function handleDeviceMotion(event) {
@@ -3781,33 +3809,41 @@ const FORTUNES = [
     const delta = Math.abs(acc.x - previous.x) + Math.abs(acc.y - previous.y) + Math.abs(acc.z - previous.z);
     if (delta > 26 && now - lastShakeAt > 1500) {
       lastShakeAt = now;
+      // 有些浏览器在无手势时也会派发陀螺仪事件，但 Web Audio 仍必须由一次触摸解锁。
+      // 避免「有求签、没声音」：先提示轻触，竹声醒来后当前会话内始终有效。
+      if (soundOn && !audioUnlocked) {
+        showToast('请先轻触屏幕唤醒竹声，再摇一摇即可求签');
+        return;
+      }
       startDraw('shake');
     }
   }
 
   function initMotion() {
-    // 不在这里直接挂 devicemotion：浏览器禁止在用户手势之外启动声音，
-    // 若挂得太早，用户第一次摇动会「有动画、没声音」。首次轻触任一位置后，
-    // 同时完成音频解锁与摇一摇启用（iOS 会在这时弹出系统授权框）。
+    // 触屏设备从页面打开起就处于开启状态：非 iOS 直接监听；iOS Safari 因系统规定
+    // 必须先在一次手势中申请权限，所以先挂监听并显示「轻触时请允许」，首次轻触任意
+    // 位置都会弹系统授权框。授权后不再提供关闭入口。
     if (!motionSupported() || !isCoarsePointer()) {
       motionStatus = 'desktop';
-    } else if (motionNeedsPermission()) {
-      motionStatus = 'needs-permission';
-    } else {
-      motionStatus = 'awaiting-gesture';
+      applyMotionUI();
+      return;
     }
+    armMotion();
+    motionStatus = motionNeedsPermission() ? 'needs-permission' : 'ready';
     applyMotionUI();
   }
 
   // 只在用户手势内调用（iOS 的 requestPermission 必须如此）。
   function requestMotionAccess() {
-    if (motionAttached) return Promise.resolve('granted');
     if (motionRequestInFlight) return motionRequestInFlight;
+    if (!motionSupported() || !isCoarsePointer()) return Promise.resolve('unsupported');
     if (!motionNeedsPermission()) {
-      if (motionSupported() && isCoarsePointer()) attachMotion();
-      return Promise.resolve(motionAttached ? 'granted' : 'unsupported');
+      motionStatus = 'ready';
+      applyMotionUI();
+      return Promise.resolve('granted');
     }
-    motionAutoAttempted = true;
+    if (motionStatus === 'ready') return Promise.resolve('granted');
+
     motionStatus = 'requesting';
     applyMotionUI();
 
@@ -3819,22 +3855,22 @@ const FORTUNES = [
     }
     const pending = permission.then(function (result) {
       if (result === 'granted') {
-        attachMotion();
+        motionStatus = 'ready';
+        applyMotionUI();
         showToast('摇一摇已开启，轻摇手机即可求签');
       } else {
         motionStatus = result === 'prompt' ? 'needs-permission' : 'denied';
         applyMotionUI();
         showToast(result === 'prompt'
-          ? '轻触屏幕即可开启摇一摇'
+          ? '轻触屏幕并允许运动权限，即可摇一摇求签'
           : '未获得运动权限，请在浏览器网站设置中允许「运动与方向」');
       }
       return result;
     }).catch(function () {
-      if (!motionAttached) {
-        motionStatus = 'needs-permission';
-        applyMotionUI();
-      }
-      showToast('暂未开启摇一摇，请再点一次或直接点击签筒');
+      if (!motionAttached) armMotion();
+      motionStatus = 'needs-permission';
+      applyMotionUI();
+      showToast('暂未获得运动权限，请再轻触一次或直接点击签筒');
       return 'error';
     });
     motionRequestInFlight = pending;
@@ -3846,20 +3882,22 @@ const FORTUNES = [
     return pending;
   }
 
-  // 首次轻触屏幕（任意位置）即可自动请求授权，不必寻找「摇一摇」按钮。
-  function requestMotionOnGesture() {
-    if (state !== 'idle' || motionAttached || motionRequestInFlight || motionAutoAttempted) return;
-    if (!motionSupported() || !isCoarsePointer()) return;
-    if (motionNeedsPermission()) requestMotionAccess();
-    else attachMotion();
+  // 首次轻触任意位置时，非 iOS 已就绪；iOS 自动请求授权，不必寻找单独按钮。
+  // allowRetry 只在用户明确轻触「需授权 · 重试」提示时为 true，避免每次点击都弹窗。
+  function requestMotionOnGesture(allowRetry) {
+    if (state !== 'idle' || motionRequestInFlight || !motionSupported() || !isCoarsePointer()) return;
+    if (!motionNeedsPermission()) {
+      if (motionStatus !== 'ready') { motionStatus = 'ready'; applyMotionUI(); }
+      return;
+    }
+    if (motionStatus === 'needs-permission' || (allowRetry && motionStatus === 'denied')) {
+      requestMotionAccess();
+    }
   }
 
-  // pointerdown 阶段先解锁声音；不支持 permission API 的手机顺便启用摇一摇。
+  // pointerdown 阶段先唤醒竹声；摇一摇监听在 initMotion 时已经就位，无需再次启用。
   function handleFirstPointerGesture() {
     unlockAudioOnGesture();
-    if (state === 'idle' && motionSupported() && !motionNeedsPermission() && isCoarsePointer()) {
-      attachMotion();
-    }
   }
 
   function handleDocumentClick() {
@@ -3870,14 +3908,8 @@ const FORTUNES = [
   function handleMotionButton() {
     if (state !== 'idle') return;
     unlockAudioOnGesture();
-    if (motionAttached) { showToast('摇一摇已就绪，轻摇手机即可求签'); return; }
-    if (motionNeedsPermission()) { requestMotionAccess(); return; }
-    if (isCoarsePointer()) {
-      if (motionSupported()) attachMotion();
-      showToast('请轻摇手机，即可触发求签');
-    } else {
-      showToast('请在手机上轻摇，或直接点击签筒求签');
-    }
+    // 就绪 / 桌面态按钮为 disabled；这里只处理 iOS 待授权与拒绝后的主动重试。
+    requestMotionOnGesture(true);
   }
 
   /* ============================== 事件与初始化 ============================== */
@@ -3891,7 +3923,7 @@ const FORTUNES = [
     copyBtn.addEventListener('click', handleCopy);
     saveBtn.addEventListener('click', handleSave);
 
-    // 首次轻触 / 点击的任意位置都可以启用摇一摇并解锁竹声，无需寻找单独入口。
+    // 任意轻触 / 点击都是解锁竹声与 iOS 首次授权提示的用户手势。
     if (window.PointerEvent) {
       document.addEventListener('pointerdown', handleFirstPointerGesture, { passive: true, capture: true });
     } else {
@@ -3938,7 +3970,7 @@ const FORTUNES = [
 
   // 调试 / 自动化测试可读取的轻量接口（不影响正常使用）
   window.WenQian = Object.freeze({
-    version: '1.1.0',
+    version: '1.2.0',
     fortunes: FORTUNES,
     axes: FORTUNE_AXES,
     getState: function () {
@@ -3951,7 +3983,9 @@ const FORTUNES = [
         motionAttached: motionAttached,
         motionStatus: motionStatus,
         audioState: audioCtx ? audioCtx.state : 'none',
-        audioUnlocked: audioUnlocked
+        audioUnlocked: audioUnlocked,
+        audioSessionType: navigator.audioSession ? navigator.audioSession.type : 'unsupported',
+        drawShakeMs: DRAW_SHAKE_MS
       };
     },
     startDraw: startDraw,
