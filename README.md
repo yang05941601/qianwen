@@ -7,6 +7,7 @@
 ## 在线体验
 
 - **GitHub Pages（推荐）**：<https://yang05941601.github.io/qianwen/>
+- **腾讯云轻量应用服务器（国内直连，HTTPS）**：<https://111.229.206.225/>（上海节点，Nginx，已配置 IP 证书自动续期）
 - **Cloudflare Workers 镜像**：<https://wenqian.wy1815084276.workers.dev/>（海外节点，国内部分网络可能不稳定）
 - **本地运行**：直接双击打开 `index.html` 即可，无需安装或构建。
 
@@ -29,13 +30,14 @@
 3. **若误点拒绝**：提示会变为「摇一摇需授权 · 轻触此处重试」，轻触提示可重新请求；若系统不再弹窗，请到浏览器网站设置里重新允许「运动与方向」。
 4. **Safari 声音**：v1.2.0 在 Safari 16.4+ 上使用 `navigator.audioSession` 的 `playback` 音频会话，并处理 `suspended` / `interrupted` 状态恢复，避免硬件静音键让 Web Audio 无声；首次触摸会在同一个用户手势内解锁 AudioContext 与静音缓冲。仍无声音时，请确认右上角为「竹声 · 开」，调高手机媒体音量（不是只调铃声音量），并检查是否开启了低电量模式。
 
-> 摇一摇需通过 HTTPS 访问；在线版已启用 HTTPS。求签记录与声音开关只保存在当前浏览器的 `localStorage` 中，不会上传到服务器。
+> 摇一摇需通过 HTTPS 访问；以上在线版均已启用 HTTPS。求签记录与声音开关只保存在当前浏览器的 `localStorage` 中，不会上传到服务器。
 
 ## 使用与部署
 
 - **本地**：用浏览器打开 `index.html`，无需安装依赖或启动服务。
 - **GitHub Pages**：在仓库 `Settings → Pages` 中选择 `main` 分支的根目录部署；页面由仓库根目录的 `index.html` 提供。
 - **Cloudflare Workers**：将 GitHub 仓库 `main` 分支连接到 Workers Builds，无需构建命令，部署命令为 `npx wrangler deploy`，Cloudflare 会自动将仓库根目录作为静态资源发布。推送到 `main` 后会自动重建。
+- **腾讯云轻量应用服务器（上海）**：公网 IP `111.229.206.225`，Nginx 站点目录 `/var/www/qianwen`，HTTP 80 自动跳转 HTTPS 443。证书为 Let's Encrypt 的 IP 地址短期证书（160 小时），由 Certbot 每 6 小时自动检查续期；如需换成自己的域名与长期证书，先完成域名备案并解析到该 IP，再在服务器上签发域名证书。
 - 也可以只把 `index.html` 上传到任意静态网站托管服务。
 
 ## 文件
