@@ -1,0 +1,3809 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F3EA">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="问签 · 每日一签：一款极具东方仪式感的每日求签小站。静心默念，轻摇签筒，求得属于今天的一支灵签。">
+  <title>问签 · 每日一签</title>
+  <style>
+/* ==========================================================================
+   问签 · 每日一签 — 新中式禅意单页
+   宣纸米白 / 朱砂 / 暗金 / 水墨深灰；全部样式为原生 CSS，无外部依赖
+   ========================================================================== */
+
+:root {
+  --paper: #F7F3EA;
+  --paper-light: #FCF9F2;
+  --paper-deep: #EDE3D1;
+  --cinnabar: #B22222;
+  --cinnabar-bright: #BE2C27;
+  --cinnabar-deep: #8F1B1B;
+  --cinnabar-ink: #7E1D19;
+  --gold: #C5A059;
+  --gold-deep: #987538;
+  --gold-soft: #E4D2AE;
+  --ink: #2C2C2C;
+  --ink-soft: #56504A;
+  --ink-mute: rgba(44, 44, 44, .52);
+  --line-gold: rgba(197, 160, 89, .48);
+
+  --font-serif: "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "STSong", "SimSun", "Times New Roman", serif;
+  --font-kai: "Kaiti SC", "STKaiti", "KaiTi", "FangSong", "STFangsong", "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+  --font-sans: "Optima", "Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+  --ease-silk: cubic-bezier(.22, .8, .24, 1);
+  --ease-ink: cubic-bezier(.16, .76, .22, 1);
+  --page-x: clamp(18px, 3.2vw, 48px);
+
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.52'/%3E%3C/svg%3E");
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+html {
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  position: relative;
+  font-family: var(--font-serif);
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button:disabled { cursor: default; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--cinnabar); outline-offset: 4px; }
+::selection { background: rgba(178, 34, 34, .16); color: var(--ink); }
+[hidden] { display: none !important; }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0);
+  white-space: nowrap; border: 0;
+}
+
+.icon {
+  width: 18px; height: 18px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0; height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ============================== 宣纸背景 ============================== */
+
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg-paper {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 88% 72% at 50% 38%, rgba(255, 252, 244, .92) 0%, rgba(252, 248, 239, .42) 48%, rgba(237, 227, 209, 0) 100%),
+    radial-gradient(ellipse 90% 80% at 50% 100%, #EDE4D3 0%, rgba(240, 232, 217, 0) 62%),
+    linear-gradient(180deg, #F9F5EC 0%, #F7F3EA 44%, #F2EBDD 100%);
+}
+
+/* 细密的纸浆颗粒 */
+.bg-paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--paper-grain);
+  background-size: 280px 280px;
+  mix-blend-mode: multiply;
+  opacity: .23;
+}
+
+/* 淡淡的横向纸帘纹与纵向纤维 */
+.bg-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(112, 86, 48, .028) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(90deg, rgba(112, 86, 48, .024) 0 1px, transparent 1px 23px);
+  opacity: .8;
+}
+
+.bg-wash {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(58px);
+  will-change: transform;
+}
+.w1 {
+  left: -15vw; top: 12vh;
+  width: 48vw; height: 52vw;
+  background: radial-gradient(circle at 52% 48%, rgba(55, 63, 55, .20) 0%, rgba(55, 63, 55, .085) 36%, rgba(55, 63, 55, 0) 68%);
+  animation: inkDrift 22s ease-in-out infinite alternate;
+}
+.w2 {
+  right: -13vw; top: 28vh;
+  width: 42vw; height: 48vw;
+  background: radial-gradient(circle at 48% 50%, rgba(77, 73, 65, .14) 0%, rgba(77, 73, 65, .05) 42%, rgba(77, 73, 65, 0) 70%);
+  animation: inkDrift 27s -8s ease-in-out infinite alternate-reverse;
+}
+.w3 {
+  left: 30vw; bottom: -27vw;
+  width: 50vw; height: 36vw;
+  background: radial-gradient(ellipse at 50% 50%, rgba(48, 55, 49, .16) 0%, rgba(48, 55, 49, .05) 48%, rgba(48, 55, 49, 0) 72%);
+  filter: blur(50px);
+}
+.w4 {
+  left: 30%; top: 24vh;
+  width: 38vw; height: 38vw;
+  background: radial-gradient(circle, rgba(197, 160, 89, .10) 0%, rgba(222, 197, 151, .05) 42%, rgba(197, 160, 89, 0) 68%);
+  filter: blur(40px);
+}
+
+.bg-ridge {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  width: 100%;
+  height: min(44vh, 450px);
+  display: block;
+}
+
+/* 四角暗金边框 + 朱砂回纹角 */
+.paper-frame {
+  position: absolute;
+  inset: clamp(8px, 1.15vw, 16px);
+  border: 1px solid rgba(197, 160, 89, .34);
+  pointer-events: none;
+}
+.paper-frame::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(197, 160, 89, .13);
+}
+.frame-corner {
+  position: absolute;
+  width: clamp(18px, 1.8vw, 24px);
+  height: clamp(18px, 1.8vw, 24px);
+  border: 0 solid rgba(178, 34, 34, .58);
+}
+.frame-corner::after {
+  content: "";
+  position: absolute;
+  width: 5px; height: 5px;
+  border: 1px solid rgba(178, 34, 34, .45);
+  transform: rotate(45deg);
+}
+.frame-corner.tl { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; }
+.frame-corner.tl::after { top: 5px; left: 5px; }
+.frame-corner.tr { top: -1px; right: -1px; border-top-width: 2px; border-right-width: 2px; }
+.frame-corner.tr::after { top: 5px; right: 5px; }
+.frame-corner.bl { bottom: -1px; left: -1px; border-bottom-width: 2px; border-left-width: 2px; }
+.frame-corner.bl::after { bottom: 5px; left: 5px; }
+.frame-corner.br { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
+.frame-corner.br::after { bottom: 5px; right: 5px; }
+
+/* ============================== 顶部栏 ============================== */
+
+.app {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+}
+
+.topbar {
+  position: relative;
+  z-index: 30;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: clamp(13px, 2.3vh, 24px) var(--page-x) 2px;
+  min-height: 56px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  user-select: none;
+}
+.brand-seal {
+  position: relative;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 38px; height: 38px;
+  border-radius: 3px;
+  background-color: var(--cinnabar);
+  background-image:
+    radial-gradient(rgba(255, 245, 226, .10) .6px, transparent .9px),
+    linear-gradient(145deg, rgba(255, 255, 255, .08), rgba(70, 10, 10, .13));
+  background-size: 4px 4px, 100% 100%;
+  color: #FFF5E3;
+  box-shadow: inset 0 0 0 2.5px var(--cinnabar), inset 0 0 0 3.8px rgba(247, 243, 234, .56), 0 5px 10px -6px rgba(94, 22, 18, .55);
+  font-family: var(--font-kai);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-2.5deg);
+  text-shadow: 0 1px 0 rgba(80, 16, 12, .3);
+}
+.brand-copy { display: flex; flex-direction: column; gap: 2px; line-height: 1.1; min-width: 0; }
+.brand-name {
+  font-family: var(--font-kai);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  color: #292521;
+  white-space: nowrap;
+}
+.brand-sub {
+  font-family: var(--font-serif);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: .27em;
+  color: rgba(44, 44, 44, .42);
+  white-space: nowrap;
+}
+
+.topbar-date {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -46%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-serif);
+  font-size: 12px;
+  letter-spacing: .14em;
+  color: rgba(44, 44, 44, .55);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.topbar-date::before,
+.topbar-date::after {
+  content: "";
+  width: clamp(20px, 2.4vw, 38px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(197, 160, 89, .7));
+}
+.topbar-date::after { transform: scaleX(-1); }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: rgba(44, 44, 44, .66);
+  font-family: var(--font-serif);
+  font-size: 11.5px;
+  letter-spacing: .07em;
+  white-space: nowrap;
+  transition: color .22s ease, background .22s ease, border-color .22s ease;
+}
+.sound-btn:hover { color: var(--cinnabar); background: rgba(255, 250, 240, .45); border-color: rgba(197, 160, 89, .34); }
+.sound-btn .icon { width: 16px; height: 16px; }
+.sound-btn[aria-pressed="true"] .sound-off-icon,
+.sound-btn[aria-pressed="false"] .sound-on-icon { display: none; }
+.sound-btn[aria-pressed="false"] { color: rgba(44, 44, 44, .4); }
+
+.reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 5px;
+  color: rgba(44, 44, 44, .46);
+  font-family: var(--font-serif);
+  font-size: 11px;
+  letter-spacing: .03em;
+  white-space: nowrap;
+  border-bottom: 1px dotted rgba(44, 44, 44, .22);
+  transition: color .22s ease, border-color .22s ease;
+}
+.reset-btn:hover { color: var(--cinnabar); border-bottom-color: rgba(178, 34, 34, .52); }
+.reset-btn .icon { width: 12px; height: 12px; opacity: .72; }
+
+/* ============================== 视图容器 ============================== */
+
+.viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  transform: translateY(-6px) scale(.996);
+  transition: opacity .32s ease, transform .42s var(--ease-silk), visibility 0s linear .42s;
+}
+.view.is-active {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity .62s var(--ease-silk), transform .72s var(--ease-silk), visibility 0s linear 0s;
+}
+body.is-booting .view { visibility: hidden !important; opacity: 0 !important; }
+
+/* ============================== 求签视图 ============================== */
+
+.ritual-view { display: flex; flex-direction: column; }
+
+.ritual {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, .9vh, 10px);
+  width: 100%;
+  padding: 0 var(--page-x) clamp(10px, 2.2vh, 22px);
+}
+
+.hero {
+  position: relative;
+  z-index: 4;
+  flex: 0 0 auto;
+  text-align: center;
+  user-select: none;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(9px, 1vw, 14px);
+  margin: 0 0 clamp(5px, .9vh, 10px);
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(9.5px, .8vw, 12px);
+  letter-spacing: .34em;
+  color: var(--gold-deep);
+}
+.eyebrow-line {
+  display: inline-block;
+  width: clamp(18px, 2.2vw, 30px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(152, 117, 56, .7));
+}
+.eyebrow-line:last-child { transform: scaleX(-1); }
+
+.hero h1 {
+  margin: 0;
+  font-family: var(--font-kai);
+  font-weight: 700;
+  font-size: clamp(32px, 3.55vw, 54px);
+  line-height: 1.16;
+  letter-spacing: .1em;
+  color: #28241F;
+  text-indent: .1em;
+  white-space: nowrap;
+}
+.hero h1 em {
+  position: relative;
+  display: inline-block;
+  font-style: normal;
+  color: var(--cinnabar);
+}
+.hero h1 em::after {
+  content: "";
+  position: absolute;
+  left: 2%; right: 3%;
+  bottom: .03em;
+  height: .11em;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, rgba(178, 34, 34, .22) 18%, rgba(178, 34, 34, .22) 82%, transparent);
+  transform: rotate(-.7deg);
+}
+.hero-sub {
+  margin: clamp(6px, .9vh, 10px) 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(11.5px, .95vw, 14px);
+  letter-spacing: .17em;
+  color: rgba(44, 44, 44, .51);
+  white-space: nowrap;
+}
+
+/* 签筒舞台 */
+.altar {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  width: min(100%, 820px);
+  height: clamp(244px, 40vh, 386px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: clamp(-8px, -.6vh, 0px);
+}
+.altar-sun {
+  position: absolute;
+  left: 50%; top: 48%;
+  width: clamp(186px, 31vh, 290px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 44% 36%, rgba(178, 34, 34, .135) 0%, rgba(178, 34, 34, .065) 37%, rgba(197, 160, 89, .045) 55%, rgba(197, 160, 89, 0) 71%);
+  pointer-events: none;
+}
+.altar-enso {
+  position: absolute;
+  left: 50%; top: 48%;
+  width: clamp(252px, 46vh, 430px);
+  height: auto;
+  transform: translate(-50%, -50%) rotate(-14deg);
+  pointer-events: none;
+}
+.altar-rule {
+  position: absolute;
+  left: 8%; right: 8%;
+  bottom: 10px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(197, 160, 89, .32) 18%, rgba(197, 160, 89, .42) 50%, rgba(197, 160, 89, .32) 82%, transparent);
+  pointer-events: none;
+}
+.altar-rule::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 5px; height: 5px;
+  background: rgba(197, 160, 89, .68);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.bamboo-sprig {
+  position: absolute;
+  z-index: 1;
+  height: auto;
+  color: #4B5547;
+  opacity: .62;
+  pointer-events: none;
+}
+.sprig-left { left: 0; top: 1%; width: clamp(90px, 11vw, 148px); transform: rotate(-4deg); }
+.sprig-right { right: -1%; bottom: 3%; width: clamp(72px, 8.5vw, 116px); transform: scaleX(-1) rotate(-9deg); opacity: .34; }
+
+.side-quote {
+  position: absolute;
+  top: 47%;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  user-select: none;
+}
+.side-quote i {
+  display: block;
+  width: 1px; height: clamp(24px, 4vh, 40px);
+  background: linear-gradient(180deg, transparent, rgba(197, 160, 89, .72));
+}
+.side-quote span {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--font-kai);
+  font-size: clamp(14px, 1.15vw, 17px);
+  font-weight: 600;
+  letter-spacing: .38em;
+  color: rgba(44, 44, 44, .4);
+}
+.side-left { left: max(1.5%, 6px); }
+.side-right { right: max(1.5%, 6px); }
+
+/* 签筒按钮本体 — 点击签筒也可求签 */
+.tube-stage {
+  position: relative;
+  z-index: 3;
+  display: block;
+  flex: 0 0 auto;
+  height: 96%;
+  aspect-ratio: 360 / 440;
+  max-width: 90vw;
+  border-radius: 28px;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tube-stage:disabled { cursor: default; }
+.tube-stage:focus-visible { outline: 2px solid rgba(178, 34, 34, .62); outline-offset: 6px; }
+
+.tube-shadow {
+  position: absolute;
+  left: 50%; bottom: .4%;
+  width: 72%; height: 9%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(46, 28, 14, .34) 0%, rgba(46, 28, 14, .14) 38%, rgba(46, 28, 14, 0) 72%);
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+.tube-wrap {
+  position: relative;
+  width: 100%; height: 100%;
+  transform-origin: 50% 90%;
+  transition: transform .5s var(--ease-silk);
+}
+.tube-art { width: 100%; height: 100%; transform-origin: 50% 96%; will-change: transform; }
+.tube-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%; height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 12px 12px rgba(52, 30, 13, .16));
+}
+.stick-wobble { transform-box: fill-box; transform-origin: 50% 100%; }
+.stick-pos { transition: opacity .4s ease; }
+
+@media (hover: hover) and (pointer: fine) {
+  .tube-stage:not(:disabled):hover .tube-wrap { transform: translateY(-5px) rotate(-1.3deg); }
+  .tube-stage:not(:disabled):hover .tube-art { animation: idleBreathe 2.6s ease-in-out infinite; }
+}
+
+@keyframes idleBreathe {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-1.5px) rotate(.55deg); }
+}
+
+/* 出签 — 从筒口升起的竹签（剪裁在筒口之上） */
+.flying-clip {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%; height: 43.5%;
+  overflow: hidden;
+  z-index: 4;
+  pointer-events: none;
+}
+.flying-stick {
+  position: absolute;
+  left: 50%; top: 9%;
+  width: 8.6%; height: 88%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 37%;
+  transform: translate(-50%, 115%) rotate(-2.5deg);
+  border-radius: 999px 999px 4px 4px / 99px 99px 4px 4px;
+  background:
+    linear-gradient(90deg, #8E653A 0%, #C1965D 15%, #F4E2BF 39%, #EBD0A0 57%, #BC9058 82%, #896034 100%);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(95, 63, 30, .52),
+    inset 7px 0 9px rgba(255, 246, 219, .22),
+    0 7px 14px rgba(47, 26, 12, .22);
+  transition: transform 1.12s var(--ease-ink);
+  will-change: transform;
+}
+.flying-stick::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 15.5%;
+  height: 5.2%;
+  background: linear-gradient(180deg, #8A742F 0 7%, #9A201B 7% 92%, #8A742F 92% 100%);
+  opacity: .95;
+}
+.flying-stick::after {
+  content: "";
+  position: absolute;
+  left: 13%; right: 13%; top: 47%;
+  height: 3px;
+  border-bottom: 1.5px solid rgba(110, 73, 34, .52);
+  border-radius: 50%;
+}
+.fs-text {
+  position: relative;
+  z-index: 1;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--font-kai);
+  font-size: clamp(13px, 1.25vw, 16px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .04em;
+  color: #77211B;
+  text-shadow: 0 1px 0 rgba(255, 244, 215, .6);
+}
+.ritual-view[data-phase="rising"] .flying-stick { transform: translate(-50%, -2%) rotate(4.5deg); }
+.ritual-view[data-phase="result"] .flying-stick { transform: translate(-50%, -2%) rotate(4.5deg); }
+
+/* 摇晃关键帧：底座为原点，三次渐弱摆动，约 1.75s */
+.ritual-view[data-phase="drawing"] .tube-art {
+  animation: tubeShake 1.75s cubic-bezier(.36, .06, .36, .96) both;
+}
+.ritual-view[data-phase="rising"] .tube-art {
+  animation: tubeSettle .7s var(--ease-silk) both;
+}
+.ritual-view[data-phase="drawing"] .stick-wobble {
+  animation: stickJitter .36s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i, 0) * -.075s);
+}
+
+@keyframes tubeShake {
+  0%   { transform: rotate(0deg) translateY(0); }
+  7%   { transform: rotate(-6.5deg) translateY(-3px); }
+  17%  { transform: rotate(5.5deg) translateY(-5px); }
+  27%  { transform: rotate(-7deg) translateY(-3px); }
+  39%  { transform: rotate(5deg) translateY(-6px); }
+  51%  { transform: rotate(-5.8deg) translateY(-4px); }
+  63%  { transform: rotate(4deg) translateY(-5px); }
+  75%  { transform: rotate(-3.4deg) translateY(-3px); }
+  87%  { transform: rotate(2.2deg) translateY(-2px); }
+  95%  { transform: rotate(-1deg) translateY(0); }
+  100% { transform: rotate(0deg) translateY(0); }
+}
+@keyframes tubeSettle {
+  0%   { transform: rotate(-1.4deg) translateY(0); }
+  42%  { transform: rotate(1.4deg) translateY(-4px); }
+  100% { transform: rotate(0deg) translateY(0); }
+}
+@keyframes stickJitter {
+  0%   { transform: translateY(0) rotate(0deg); }
+  42%  { transform: translateY(calc(var(--amp, 12) * -1px)) rotate(calc(var(--rot, 3) * 1deg)); }
+  76%  { transform: translateY(calc(var(--amp, 12) * .3px)) rotate(calc(var(--rot, 3) * -.55deg)); }
+  100% { transform: translateY(calc(var(--amp, 12) * -.55px)) rotate(calc(var(--rot, 3) * .35deg)); }
+}
+
+/* 金色微尘 */
+.motes { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.motes i {
+  position: absolute;
+  left: var(--x); top: var(--y);
+  width: var(--s, 3px); height: var(--s, 3px);
+  border-radius: 50%;
+  background: rgba(197, 160, 89, .62);
+  box-shadow: 0 0 7px rgba(197, 160, 89, .42);
+  opacity: 0;
+  animation: moteRise var(--t, 9s) ease-in-out var(--dl, 0s) infinite;
+}
+.motes i:nth-child(1) { --x: 23%; --y: 41%; --s: 3px; --t: 9s; --dl: 0s; }
+.motes i:nth-child(2) { --x: 68%; --y: 36%; --s: 2px; --t: 11s; --dl: -4s; }
+.motes i:nth-child(3) { --x: 75%; --y: 62%; --s: 3px; --t: 10s; --dl: -7s; }
+.motes i:nth-child(4) { --x: 43%; --y: 28%; --s: 2px; --t: 8s; --dl: -2s; }
+.motes i:nth-child(5) { --x: 60%; --y: 74%; --s: 2px; --t: 12s; --dl: -9s; }
+@keyframes moteRise {
+  0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(.7); }
+  26% { opacity: .72; }
+  60% { opacity: .45; }
+  100% { opacity: 0; transform: translate3d(16px, -72px, 0) scale(1.15); }
+}
+
+/* 引导与按钮 */
+.guide {
+  position: relative;
+  z-index: 5;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.guide-text {
+  margin: 0;
+  font-family: var(--font-kai);
+  font-size: clamp(16px, 1.38vw, 20px);
+  font-weight: 700;
+  letter-spacing: .13em;
+  color: #39322A;
+  text-shadow: 0 1px 0 rgba(255, 252, 242, .5);
+}
+.guide-sub {
+  margin: 5px 0 clamp(10px, 1.45vh, 15px);
+  font-family: var(--font-serif);
+  font-size: clamp(10.5px, .84vw, 12px);
+  letter-spacing: .23em;
+  color: rgba(44, 44, 44, .45);
+}
+
+.draw-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 214px;
+  height: 52px;
+  padding: 0 22px;
+  border: 1px solid #991D1D;
+  border-radius: 3px;
+  color: #FFF8EA;
+  background: linear-gradient(180deg, #BD2C27 0%, #B22222 54%, #9F1D1D 100%);
+  box-shadow:
+    0 12px 24px -12px rgba(123, 23, 20, .56),
+    0 2px 4px rgba(66, 24, 14, .16),
+    inset 0 1px 0 rgba(255, 238, 207, .23);
+  font-family: var(--font-kai);
+  font-size: 19.5px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-indent: .22em;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: transform .25s var(--ease-silk), box-shadow .25s ease, background .25s ease, border-color .25s ease, color .25s ease;
+}
+.draw-btn::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(255, 238, 207, .58);
+  border-radius: 1px;
+  pointer-events: none;
+  transition: border-color .25s ease;
+}
+.draw-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: radial-gradient(rgba(255, 244, 220, .2) .6px, transparent .9px);
+  background-size: 5px 5px;
+  opacity: .38;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.draw-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, #C5312C 0%, #B82624 54%, #A11D1D 100%);
+  box-shadow:
+    0 17px 28px -12px rgba(123, 23, 20, .6),
+    0 3px 6px rgba(66, 24, 14, .15),
+    inset 0 1px 0 rgba(255, 238, 207, .26);
+}
+.draw-btn:active:not(:disabled) { transform: translateY(0) scale(.985); }
+.draw-btn:disabled {
+  border-color: #A69D8F;
+  color: rgba(255, 250, 241, .9);
+  background: linear-gradient(180deg, #BDB5A8 0%, #AEA698 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 6px 14px -10px rgba(44, 38, 30, .35);
+  letter-spacing: .1em;
+  text-indent: .1em;
+}
+.draw-btn:disabled::before { border-color: rgba(255, 250, 241, .32); }
+.draw-btn:disabled::after {
+  background-image: linear-gradient(105deg, transparent 24%, rgba(255, 251, 240, .25) 46%, transparent 68%);
+  background-size: 220% 100%;
+  opacity: 1;
+  mix-blend-mode: normal;
+  animation: btnSheen 1.45s linear infinite;
+}
+.draw-btn:focus-visible { outline-offset: 4px; }
+
+@keyframes btnSheen {
+  from { background-position: 160% 0; }
+  to { background-position: -90% 0; }
+}
+
+.motion-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: clamp(7px, 1.2vh, 11px);
+  padding: 5px 9px;
+  border-radius: 99px;
+  color: rgba(44, 44, 44, .43);
+  font-family: var(--font-serif);
+  font-size: clamp(10px, .8vw, 11.5px);
+  letter-spacing: .06em;
+  white-space: nowrap;
+  transition: color .22s ease, background .22s ease;
+}
+.motion-hint .icon { width: 14px; height: 14px; }
+.motion-hint:hover { color: var(--cinnabar); background: rgba(255, 249, 238, .46); }
+.motion-hint.is-ready { color: var(--gold-deep); }
+.motion-hint.is-ready:hover { color: var(--cinnabar); }
+
+/* ============================== 灵签详情卡 ============================== */
+
+.result-view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(4px, 1.3vh, 14px) var(--page-x) clamp(10px, 2.1vh, 24px);
+}
+
+.fortune-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 1040px);
+  max-height: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(197, 160, 89, .74);
+  border-radius: 2px;
+  color: var(--ink);
+  background: linear-gradient(145deg, rgba(253, 249, 241, .975) 0%, rgba(247, 243, 234, .985) 47%, rgba(242, 235, 223, .985) 100%);
+  box-shadow:
+    0 32px 70px -28px rgba(54, 36, 15, .31),
+    0 12px 24px -18px rgba(54, 36, 15, .22),
+    inset 0 1px 0 rgba(255, 255, 255, .72);
+  --grade-color: #B22222;
+  transform-origin: 50% 28%;
+}
+.fortune-card[data-grade="aa"] { --grade-color: #B22222; }
+.fortune-card[data-grade="aj"] { --grade-color: #AD3D2B; }
+.fortune-card[data-grade="zj"] { --grade-color: #9B763C; }
+.fortune-card[data-grade="zp"] { --grade-color: #625E56; }
+.fortune-card[data-grade="xx"] { --grade-color: #6C2D2A; }
+
+.fortune-card::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  z-index: 5;
+  border: 1px solid rgba(197, 160, 89, .28);
+  pointer-events: none;
+}
+.fortune-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: var(--paper-grain);
+  background-size: 240px 240px;
+  mix-blend-mode: multiply;
+  opacity: .13;
+  pointer-events: none;
+}
+.fortune-card > * { position: relative; z-index: 1; }
+
+.card-corner {
+  position: absolute;
+  z-index: 6;
+  width: 20px; height: 20px;
+  border: 0 solid rgba(178, 34, 34, .64);
+  pointer-events: none;
+}
+.card-corner.c-tl { top: 12px; left: 12px; border-top-width: 2px; border-left-width: 2px; }
+.card-corner.c-tr { top: 12px; right: 12px; border-top-width: 2px; border-right-width: 2px; }
+.card-corner.c-bl { bottom: 12px; left: 12px; border-bottom-width: 2px; border-left-width: 2px; }
+.card-corner.c-br { bottom: 12px; right: 12px; border-bottom-width: 2px; border-right-width: 2px; }
+
+.card-top {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(13px, 1.9vh, 20px) clamp(20px, 2.7vw, 34px) clamp(6px, .8vh, 8px);
+}
+.card-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.mini-seal {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 30px; height: 30px;
+  border-radius: 2px;
+  color: #FFF4E1;
+  background-color: var(--cinnabar);
+  background-image: radial-gradient(rgba(255, 246, 228, .15) .5px, transparent .8px);
+  background-size: 4px 4px;
+  box-shadow: inset 0 0 0 2px var(--cinnabar), inset 0 0 0 3.2px rgba(247, 243, 234, .52);
+  font-family: var(--font-kai);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-2deg);
+}
+.card-brand-text { display: flex; flex-direction: column; gap: 2px; line-height: 1.1; }
+.card-brand-name { font-family: var(--font-kai); font-size: 17px; font-weight: 700; letter-spacing: .16em; color: #292521; white-space: nowrap; }
+.card-brand-sub { font-family: var(--font-sans); font-size: 8px; font-weight: 500; letter-spacing: .22em; color: rgba(44, 44, 44, .4); white-space: nowrap; }
+
+.card-date {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-family: var(--font-serif);
+  font-size: 11.5px;
+  letter-spacing: .06em;
+  color: rgba(44, 44, 44, .5);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.card-date-status { color: #8D6937; letter-spacing: .09em; }
+.card-date-dot { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--cinnabar); opacity: .72; }
+.card-date time { font-family: var(--font-sans); font-size: 11px; letter-spacing: .08em; color: rgba(44, 44, 44, .46); }
+
+.card-rule {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 10px;
+  margin: 0 clamp(20px, 2.7vw, 34px);
+}
+.card-rule::before,
+.card-rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(197, 160, 89, .2), rgba(197, 160, 89, .56));
+}
+.card-rule::after { transform: scaleX(-1); }
+.card-rule span { flex: 0 0 auto; width: 5px; height: 5px; background: rgba(197, 160, 89, .74); transform: rotate(45deg); }
+
+.card-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: clamp(11px, 1.8vh, 19px) clamp(17px, 2.7vw, 34px) clamp(11px, 1.8vh, 19px);
+}
+.card-body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+.fortune-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, .86fr) minmax(0, 1.25fr);
+  align-items: stretch;
+  gap: clamp(22px, 2.8vw, 36px);
+}
+
+/* 左：古风竖排签诗笺 */
+.poem-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: clamp(328px, 44vh, 398px);
+  padding: clamp(15px, 2.1vh, 22px) clamp(16px, 1.8vw, 23px) 13px;
+  overflow: hidden;
+  border: 1px solid rgba(197, 160, 89, .6);
+  background:
+    radial-gradient(ellipse 80% 70% at 84% 12%, rgba(255, 251, 240, .55), transparent 64%),
+    linear-gradient(152deg, #F3EADB 0%, #EEE3D0 56%, #E9DCC6 100%);
+  box-shadow: inset 0 0 0 5px rgba(250, 245, 234, .25), 0 10px 22px -16px rgba(74, 48, 22, .34);
+}
+.poem-panel::before {
+  content: "籤";
+  position: absolute;
+  left: -12px; bottom: -56px;
+  font-family: var(--font-kai);
+  font-size: clamp(132px, 13.5vw, 198px);
+  line-height: 1;
+  color: rgba(44, 44, 44, .037);
+  transform: rotate(-6deg);
+  pointer-events: none;
+}
+.poem-panel::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(197, 160, 89, .32);
+  pointer-events: none;
+}
+
+.poem-head {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.poem-no-wrap { display: flex; flex-direction: column; gap: 6px; padding: 2px 0 0 3px; }
+.poem-no {
+  font-family: var(--font-kai);
+  font-size: clamp(21px, 1.8vw, 27px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: .11em;
+  color: #2A2622;
+  white-space: nowrap;
+}
+.poem-no-sub {
+  padding-left: 2px;
+  font-family: var(--font-serif);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .26em;
+  color: rgba(44, 44, 44, .43);
+  white-space: nowrap;
+}
+
+.grade-seal {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  padding: 10px 5px;
+  margin: -2px 3px 0 0;
+  border-radius: 2px;
+  color: #FFF7E8;
+  background-color: var(--grade-color, var(--cinnabar));
+  background-image: radial-gradient(rgba(255, 246, 228, .16) .5px, transparent .8px);
+  background-size: 4px 4px;
+  box-shadow:
+    inset 0 0 0 2px var(--grade-color, var(--cinnabar)),
+    inset 0 0 0 3.3px rgba(255, 243, 222, .56),
+    0 4px 8px -4px rgba(80, 22, 18, .5);
+  transform: rotate(2.4deg);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .16);
+}
+.grade-seal span {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--font-kai);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: .08em;
+}
+
+.poem-center {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 0 5px 22px;
+}
+.poem-label {
+  position: absolute;
+  left: 2px; top: 50%;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  font-family: var(--font-kai);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .36em;
+  color: rgba(44, 44, 44, .35);
+  pointer-events: none;
+}
+.poem-lines {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.55vw, 21px);
+  padding-top: 2px;
+}
+.poem-line {
+  display: block;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  white-space: nowrap;
+  font-family: var(--font-kai);
+  font-weight: 700;
+  font-size: clamp(23px, 2.05vw, 31px);
+  line-height: 1.15;
+  letter-spacing: .17em;
+  color: #27231F;
+  text-shadow: 0 .5px 0 rgba(255, 252, 242, .5);
+}
+
+/* 右：浅释、四维运势、宜忌 */
+.reading-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 1px 0;
+}
+.reading-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 5px;
+  font-family: var(--font-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .28em;
+  color: var(--cinnabar);
+}
+.reading-kicker::before { content: ""; width: 16px; height: 1px; background: var(--cinnabar); opacity: .8; }
+.reading-kicker::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(197, 160, 89, .38), transparent); }
+
+#fortuneTitle {
+  margin: 0;
+  font-family: var(--font-kai);
+  font-weight: 700;
+  font-size: clamp(24px, 2.25vw, 32px);
+  line-height: 1.22;
+  letter-spacing: .14em;
+  color: #28231F;
+}
+#fortuneTitle:focus { outline: none; }
+
+.reading-text {
+  margin: 9px 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(13.5px, 1.02vw, 15px);
+  line-height: 1.9;
+  letter-spacing: .02em;
+  color: #49433C;
+  text-align: justify;
+  text-indent: 2em;
+}
+
+.fortunes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 12px;
+  margin-top: clamp(11px, 1.7vh, 16px);
+}
+.fortune-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 5px 8px 6px 10px;
+  border-left: 2px solid rgba(197, 160, 89, .46);
+  background: linear-gradient(90deg, rgba(197, 160, 89, .075), rgba(197, 160, 89, 0) 86%);
+}
+.fortune-top { display: flex; align-items: center; gap: 6px; min-height: 23px; }
+.fortune-glyph {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 22px; height: 22px;
+  border: 1px solid rgba(178, 34, 34, .46);
+  border-radius: 50%;
+  color: var(--cinnabar);
+  font-family: var(--font-kai);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+.fortune-name {
+  font-family: var(--font-kai);
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  color: #322D28;
+  white-space: nowrap;
+}
+.fortune-stars {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 1px;
+  font-family: "Segoe UI Symbol", "SimSun", serif;
+  font-size: 12px;
+  line-height: 1;
+  color: #B58B47;
+  white-space: nowrap;
+  letter-spacing: 1px;
+  padding-right: 1px;
+}
+.star-off { color: rgba(44, 44, 44, .15); }
+.fortune-note {
+  margin: 0 0 0 28px;
+  font-family: var(--font-serif);
+  font-size: clamp(11.5px, .88vw, 12.5px);
+  line-height: 1.5;
+  letter-spacing: .015em;
+  color: #6B635B;
+  overflow-wrap: anywhere;
+}
+
+.advices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 13px;
+  margin-top: clamp(9px, 1.35vh, 13px);
+  padding-top: 9px;
+  border-top: 1px solid rgba(197, 160, 89, .3);
+}
+.advice { display: flex; align-items: flex-start; gap: 7px; min-width: 0; }
+.advice-label {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 23px; height: 23px;
+  margin-top: 0;
+  border-radius: 2px;
+  color: #FFF8EA;
+  background-color: var(--cinnabar);
+  box-shadow: inset 0 0 0 1.5px var(--cinnabar), inset 0 0 0 2.5px rgba(255, 246, 230, .48);
+  font-family: var(--font-kai);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+.advice.ji .advice-label {
+  background-color: #514C46;
+  box-shadow: inset 0 0 0 1.5px #514C46, inset 0 0 0 2.5px rgba(255, 246, 230, .42);
+}
+.advice-tags {
+  padding-top: 1px;
+  font-family: var(--font-serif);
+  font-size: clamp(12px, .9vw, 12.8px);
+  line-height: 1.62;
+  letter-spacing: .02em;
+  color: #4C453E;
+}
+.advice-tag { white-space: nowrap; }
+.advice-dot { margin: 0 3px; color: rgba(197, 160, 89, .72); }
+
+.card-foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(9px, 1.45vh, 13px) clamp(20px, 2.7vw, 34px) clamp(10px, 1.7vh, 15px);
+  border-top: 1px solid rgba(197, 160, 89, .34);
+  background: rgba(253, 249, 241, .42);
+}
+.blessing {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-kai);
+  font-size: clamp(13.5px, 1.05vw, 15.5px);
+  font-weight: 700;
+  line-height: 1.55;
+  letter-spacing: .05em;
+  color: #6B5034;
+}
+.blessing-label {
+  flex: 0 0 auto;
+  padding: 2px 5px;
+  border: 1px solid rgba(178, 34, 34, .36);
+  border-radius: 1px;
+  color: var(--cinnabar);
+  font-family: var(--font-serif);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: .12em;
+  white-space: nowrap;
+}
+.blessing-text { min-width: 0; }
+
+.card-actions { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+
+.btn-copy, .btn-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 15px;
+  border-radius: 2px;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  white-space: nowrap;
+  transition: transform .22s var(--ease-silk), box-shadow .22s ease, background .22s ease, border-color .22s ease, color .22s ease;
+}
+.btn-copy .icon, .btn-save .icon { width: 15px; height: 15px; stroke-width: 1.7; }
+.btn-copy {
+  border: 1px solid rgba(178, 34, 34, .52);
+  color: var(--cinnabar);
+  background: rgba(255, 251, 242, .4);
+}
+.btn-copy:hover { background: rgba(178, 34, 34, .065); transform: translateY(-1px); }
+.btn-copy:active { transform: translateY(0) scale(.985); }
+.btn-copy.is-done { border-color: rgba(152, 117, 56, .62); color: var(--gold-deep); }
+.btn-save {
+  border: 1px solid #97201B;
+  color: #FFF8EA;
+  background: linear-gradient(180deg, #B92A25 0%, #A81F1E 100%);
+  box-shadow: 0 8px 16px -9px rgba(116, 22, 19, .55), inset 0 1px 0 rgba(255, 236, 205, .2);
+}
+.btn-save:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 11px 19px -9px rgba(116, 22, 19, .6), inset 0 1px 0 rgba(255, 236, 205, .22); }
+.btn-save:active:not(:disabled) { transform: translateY(0) scale(.985); }
+.btn-save:disabled { opacity: .65; cursor: wait; }
+.btn-save .icon { stroke-width: 1.75; }
+
+/* 入场与揭晓动画 */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes cardUnfurl {
+  0% { opacity: 0; transform: translateY(22px) scale(.915, .86); clip-path: inset(13% 9% 13% 9% round 3px); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0) scale(1, 1); clip-path: inset(0% 0% 0% 0% round 2px); }
+}
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(11px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sealPress {
+  0% { opacity: 0; transform: rotate(6deg) scale(1.32); }
+  62% { opacity: 1; transform: rotate(2.4deg) scale(.95); }
+  100% { opacity: 1; transform: rotate(2.4deg) scale(1); }
+}
+@keyframes inkDrift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(2.4vw, 1.8vh, 0) scale(1.07); }
+}
+
+body.is-ready .ritual-view.is-active .hero { animation: fadeUp .7s .04s var(--ease-silk) both; }
+body.is-ready .ritual-view.is-active .altar { animation: fadeUp .85s .1s var(--ease-silk) both; }
+body.is-ready .ritual-view.is-active .guide { animation: fadeUp .7s .2s var(--ease-silk) both; }
+body.is-ready .ritual-view.is-active .side-quote { animation: fadeIn 1.1s .5s both; }
+
+body.is-ready .result-view.is-active .fortune-card { animation: cardUnfurl .9s var(--ease-silk) both; }
+body.is-ready .result-view.is-active .poem-panel { animation: riseIn .7s .22s var(--ease-silk) both; }
+body.is-ready .result-view.is-active .reading-panel { animation: riseIn .7s .3s var(--ease-silk) both; }
+body.is-ready .result-view.is-active .card-foot { animation: fadeIn .55s .48s both; }
+body.is-ready .result-view.is-active .grade-seal { animation: sealPress .55s .28s var(--ease-silk) both; }
+
+/* ============================== 轻提示 ============================== */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(22px, 4vh, 40px);
+  z-index: 120;
+  max-width: calc(100vw - 34px);
+  padding: 10px 19px;
+  transform: translate(-50%, 12px);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  border: 1px solid rgba(197, 160, 89, .56);
+  border-radius: 2px;
+  color: #F8F1E4;
+  background: rgba(43, 38, 32, .93);
+  box-shadow: 0 14px 32px -12px rgba(25, 15, 7, .45);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  line-height: 1.55;
+  letter-spacing: .07em;
+  text-align: center;
+  transition: opacity .28s ease, transform .36s var(--ease-silk), visibility 0s linear .36s;
+}
+.toast.is-visible {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition: opacity .28s ease, transform .36s var(--ease-silk), visibility 0s linear 0s;
+}
+
+/* ============================== 自适应 ============================== */
+
+/* 较窄的桌面 / 横向平板：收紧两侧留白 */
+@media (max-width: 1180px) {
+  .side-quote { display: none; }
+  .topbar-date { font-size: 11px; gap: 9px; letter-spacing: .1em; }
+  .sprig-left { left: 1%; opacity: .48; }
+}
+
+/* 平板竖屏与中小屏：签文卡改为周详的单列卷轴，内容自然滚动 */
+@media (max-width: 920px) {
+  .fortune-layout { grid-template-columns: minmax(0, 1fr); gap: 17px; }
+  .poem-panel { min-height: 300px; }
+  .poem-center { padding: 8px 0 4px 24px; }
+  .poem-line { font-size: clamp(26px, 3.9vw, 34px); letter-spacing: .21em; }
+  .poem-lines { gap: clamp(18px, 4.4vw, 40px); }
+  .poem-head { align-items: flex-start; }
+  .poem-no { font-size: clamp(23px, 3vw, 28px); }
+  .reading-panel { padding-bottom: 2px; }
+  #fortuneTitle { font-size: clamp(25px, 3.4vw, 32px); }
+  .reading-text { font-size: clamp(14px, 1.9vw, 16px); line-height: 1.9; }
+  .fortune-name { font-size: 17px; }
+  .fortune-glyph { width: 24px; height: 24px; font-size: 14px; }
+  .fortune-note { margin-left: 30px; font-size: clamp(12.5px, 1.6vw, 14px); }
+  .advice-tags { font-size: clamp(13px, 1.65vw, 14px); }
+  .advice-label { width: 25px; height: 25px; font-size: 15px; }
+  .card-brand-name { font-size: 18px; }
+  .topbar-date { display: none; }
+}
+
+@media (max-width: 760px) {
+  .paper-frame { inset: 7px; }
+  .paper-frame::before { inset: 4px; }
+  .frame-corner { width: 15px; height: 15px; }
+  .frame-corner::after { display: none; }
+  .topbar { padding-top: clamp(11px, 2vh, 18px); gap: 8px; }
+  .brand { gap: 8px; }
+  .brand-seal { width: 33px; height: 33px; font-size: 21px; }
+  .brand-name { font-size: 19px; letter-spacing: .16em; }
+  .brand-sub { display: none; }
+  .sound-btn { padding: 0 6px; font-size: 10.5px; gap: 4px; }
+  .reset-btn { padding: 0 3px; font-size: 10px; gap: 3px; }
+  .reset-btn .icon { display: none; }
+  .top-actions { gap: 0; }
+
+  .ritual { gap: clamp(1px, .7vh, 8px); padding-bottom: clamp(8px, 1.7vh, 16px); }
+  .hero h1 { font-size: clamp(25px, 7.25vw, 36px); letter-spacing: .055em; text-indent: .055em; }
+  .hero-sub { font-size: clamp(10.5px, 2.9vw, 13px); letter-spacing: .13em; margin-top: 7px; white-space: normal; }
+  .eyebrow { margin-bottom: 6px; font-size: clamp(9px, 2.4vw, 11px); letter-spacing: .28em; }
+  .altar { height: clamp(242px, 39vh, 362px); width: 100%; margin-top: -2px; }
+  .bamboo-sprig { opacity: .32; }
+  .sprig-left { left: 0; top: 6%; width: 84px; }
+  .sprig-right { right: 0; bottom: 5%; width: 64px; opacity: .22; }
+  .altar-enso { width: clamp(240px, 44vh, 360px); }
+  .altar-sun { width: clamp(170px, 29vh, 250px); }
+  .altar-rule { left: 4%; right: 4%; bottom: 6px; }
+  .tube-stage { height: 97%; max-width: 92vw; }
+  .guide-text { font-size: clamp(15px, 4.3vw, 18px); letter-spacing: .1em; }
+  .guide-sub { font-size: clamp(9.5px, 2.6vw, 11.5px); letter-spacing: .17em; margin-bottom: 11px; }
+  .draw-btn { width: 200px; height: 49px; font-size: 18.5px; }
+  .motion-hint { font-size: clamp(9.5px, 2.5vw, 11px); margin-top: 7px; padding: 4px 7px; }
+
+  .result-view { padding: 2px var(--page-x) clamp(8px, 1.8vh, 15px); }
+  .card-top { padding: 12px 17px 6px; gap: 8px; }
+  .mini-seal { width: 26px; height: 26px; font-size: 16px; box-shadow: inset 0 0 0 1.7px var(--cinnabar), inset 0 0 0 2.7px rgba(247, 243, 234, .52); }
+  .card-brand-name { font-size: 16px; letter-spacing: .13em; }
+  .card-brand-sub { display: none; }
+  .card-date { font-size: 10px; gap: 3px 5px; }
+  .card-date time { font-size: 10px; }
+  .card-date-dot { display: none; }
+  .card-rule { margin: 0 17px; height: 7px; }
+  .card-body { padding: 11px 12px 12px; }
+  .poem-panel { min-height: 276px; padding: 13px 12px 10px; }
+  .poem-panel::before { font-size: 150px; bottom: -44px; }
+  .poem-no { font-size: 22px; }
+  .poem-no-sub { font-size: 8.5px; letter-spacing: .2em; }
+  .grade-seal { width: 36px; margin-right: 0; padding: 8px 4px; }
+  .grade-seal span { font-size: 19px; }
+  .poem-center { padding: 6px 0 3px 18px; }
+  .poem-label { font-size: 10px; left: 0; letter-spacing: .3em; }
+  .poem-lines { gap: clamp(13px, 4.1vw, 26px); }
+  .poem-line { font-size: clamp(22px, 6.5vw, 30px); letter-spacing: .18em; }
+  .reading-kicker { font-size: 10.5px; margin-bottom: 4px; }
+  #fortuneTitle { font-size: clamp(23px, 6.5vw, 29px); letter-spacing: .11em; }
+  .reading-text { font-size: clamp(13px, 3.55vw, 15px); line-height: 1.88; margin-top: 8px; }
+  .fortunes { gap: 6px 8px; margin-top: 11px; }
+  .fortune-item { padding: 5px 5px 6px 8px; }
+  .fortune-top { gap: 5px; min-height: 22px; }
+  .fortune-glyph { width: 22px; height: 22px; font-size: 13px; }
+  .fortune-name { font-size: 15.5px; }
+  .fortune-stars { font-size: 11px; letter-spacing: .5px; }
+  .fortune-note { margin-left: 27px; font-size: clamp(11.5px, 3.05vw, 12.5px); line-height: 1.5; }
+  .advices { grid-template-columns: 1fr; gap: 5px; margin-top: 10px; padding-top: 8px; }
+  .advice-label { width: 23px; height: 23px; font-size: 14px; }
+  .advice-tags { font-size: clamp(12.5px, 3.3vw, 13.5px); line-height: 1.6; }
+  .card-foot { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 15px max(10px, env(safe-area-inset-bottom)); }
+  .blessing { font-size: clamp(13px, 3.6vw, 15px); gap: 7px; justify-content: center; text-align: center; }
+  .card-actions { display: grid; grid-template-columns: 1fr 1.32fr; gap: 8px; }
+  .btn-copy, .btn-save { height: 41px; padding: 0 10px; font-size: 13px; gap: 6px; }
+  .card-corner { width: 15px; height: 15px; }
+  .card-corner.c-tl { top: 8px; left: 8px; }
+  .card-corner.c-tr { top: 8px; right: 8px; }
+  .card-corner.c-bl { bottom: 8px; left: 8px; }
+  .card-corner.c-br { bottom: 8px; right: 8px; }
+  .toast { font-size: 12px; padding: 9px 15px; bottom: 20px; }
+}
+
+@media (max-width: 390px) {
+  :root { --page-x: 16px; }
+  .brand-name { font-size: 18px; }
+  .brand-seal { width: 31px; height: 31px; font-size: 20px; }
+  .reset-btn { letter-spacing: 0; font-size: 9.5px; }
+  .sound-btn { font-size: 10px; padding: 0 4px; }
+  .altar { height: clamp(232px, 38.5vh, 330px); }
+  .fortune-stars { font-size: 10px; letter-spacing: 0; }
+  .fortune-name { font-size: 15px; }
+  .fortune-note { margin-left: 0; padding-left: 2px; font-size: 11.5px; }
+  .fortune-item { padding-left: 6px; padding-right: 4px; border-left-width: 1.5px; }
+  .poem-line { font-size: clamp(21px, 6.35vw, 26px); }
+  .poem-lines { gap: clamp(10px, 3.6vw, 18px); }
+  .poem-center { padding-left: 16px; }
+}
+
+@media (max-width: 345px) {
+  .sound-btn #soundText { display: none; }
+  .sound-btn { padding: 0 5px; }
+  .reset-btn { font-size: 9px; }
+  .brand-name { letter-spacing: .1em; }
+  .hero h1 { font-size: 25px; }
+  .draw-btn { width: 190px; font-size: 17.5px; }
+  .fortune-glyph { display: none; }
+  .fortune-note { margin-left: 0; }
+  .fortune-stars { font-size: 9.5px; }
+  .advice-tag { white-space: normal; }
+}
+
+/* 矮屏横置手机：允许页面本身自然滚动，不截断内容 */
+@media (max-height: 560px) and (orientation: landscape) {
+  html, body { overflow-y: auto; height: auto; min-height: 100%; }
+  .app { height: auto; min-height: 100vh; min-height: 100dvh; }
+  .viewport { min-height: 470px; }
+  .view { position: relative; inset: auto; min-height: 0; }
+  .view.is-active { display: block; }
+  .ritual-view.is-active { display: flex; }
+  .ritual { min-height: 470px; }
+  .bamboo-sprig, .side-quote { display: none; }
+  .result-view { align-items: flex-start; }
+  .fortune-card { max-height: none; }
+  .card-body { overflow-y: visible; }
+  .toast { position: fixed; }
+}
+
+/* 较矮的桌面窗口（如 1366×768 且浏览器工具栏占用后仅约 600 高） */
+@media (min-width: 921px) and (max-height: 760px) {
+  .topbar { padding-top: 10px; min-height: 48px; }
+  .ritual { gap: 2px; }
+  .hero h1 { font-size: clamp(28px, 3.15vw, 42px); }
+  .hero-sub { margin-top: 5px; }
+  .eyebrow { margin-bottom: 4px; }
+  .altar { height: clamp(230px, 38vh, 330px); }
+  .guide-sub { margin-bottom: 9px; }
+  .draw-btn { height: 47px; }
+  .motion-hint { margin-top: 5px; padding: 3px 8px; }
+  .result-view { padding-top: 4px; padding-bottom: 8px; }
+  .card-top { padding-top: 11px; padding-bottom: 4px; }
+  .card-body { padding-top: 9px; padding-bottom: 9px; }
+  .poem-panel { min-height: 300px; padding-top: 12px; padding-bottom: 9px; }
+  .poem-line { font-size: clamp(22px, 1.95vw, 27px); }
+  .poem-no { font-size: clamp(20px, 1.7vw, 24px); }
+  .poem-center { padding-top: 4px; padding-bottom: 2px; }
+  #fortuneTitle { font-size: clamp(22px, 2.05vw, 27px); }
+  .reading-text { margin-top: 5px; line-height: 1.78; font-size: clamp(12.5px, .98vw, 14px); }
+  .fortunes { margin-top: 8px; gap: 5px 10px; }
+  .fortune-item { padding-top: 3px; padding-bottom: 4px; }
+  .fortune-top { min-height: 21px; }
+  .advices { margin-top: 7px; padding-top: 6px; gap: 4px 10px; }
+  .card-foot { padding-top: 7px; padding-bottom: 8px; }
+  .btn-copy, .btn-save { height: 36px; font-size: 12.5px; }
+}
+
+/* 用户偏好减少动态时，保留淡入、取消大幅位移 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .bg-wash, .motes i { animation: none !important; opacity: .35; }
+  .motes i { display: none; }
+  .view, .fortune-card, .poem-panel, .reading-panel, .grade-seal, .hero, .altar, .guide { transition-duration: .01s !important; }
+  .flying-stick { transition-duration: .3s !important; }
+  .tube-stage:hover .tube-wrap { transform: none !important; }
+}
+
+/* 无脚本提示 */
+.noscript-note {
+  position: fixed;
+  left: 50%; top: 50%;
+  z-index: 999;
+  width: min(86vw, 420px);
+  transform: translate(-50%, -50%);
+  padding: 24px;
+  border: 1px solid var(--gold);
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font-serif);
+  line-height: 1.8;
+  text-align: center;
+}
+  </style>
+</head>
+<body class="is-booting">
+
+  <!-- 图标与装饰符号（内联 SVG，无外部资源） -->
+  <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="icon-sound-on" viewBox="0 0 24 24">
+      <path d="M4 9.6v4.8h3.2l4.3 3.6V6L7.2 9.6H4Z"/>
+      <path d="M15.1 9.3a3.9 3.9 0 0 1 0 5.4"/>
+      <path d="M17.7 6.8a7.4 7.4 0 0 1 0 10.4"/>
+    </symbol>
+    <symbol id="icon-sound-off" viewBox="0 0 24 24">
+      <path d="M4 9.6v4.8h3.2l4.3 3.6V6L7.2 9.6H4Z"/>
+      <path d="m15.4 9.6 5 4.8m0-4.8-5 4.8"/>
+    </symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24">
+      <path d="M4.6 12a7.4 7.4 0 1 0 2.2-5.2"/>
+      <path d="M4.5 4.5v4.2h4.2"/>
+    </symbol>
+    <symbol id="icon-shake" viewBox="0 0 24 24">
+      <rect x="8.9" y="6.2" width="6.2" height="11.6" rx="1.6"/>
+      <path d="M6.2 8.6a5.7 5.7 0 0 0 0 6.8M17.8 8.6a5.7 5.7 0 0 1 0 6.8"/>
+      <path d="M4.2 6.4a8.9 8.9 0 0 0 0 11.2M19.8 6.4a8.9 8.9 0 0 1 0 11.2"/>
+    </symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24">
+      <rect x="8.6" y="8.6" width="10" height="10.8" rx="1.5"/>
+      <path d="M15.4 8.6V6.5A1.5 1.5 0 0 0 13.9 5H6.5A1.5 1.5 0 0 0 5 6.5v8.8a1.5 1.5 0 0 0 1.5 1.5h2.1"/>
+    </symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24">
+      <path d="M12 4.5v10.2m0 0 3.6-3.6M12 14.7l-3.6-3.6"/>
+      <path d="M5 17.1v1.4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-1.4"/>
+    </symbol>
+    <symbol id="icon-sprig" viewBox="0 0 180 170">
+      <path d="M20 170 C48 118 86 76 132 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity=".58"/>
+      <path d="M63 111 C40 101 25 83 20 57 C43 68 59 86 66 108 Z" fill="currentColor" opacity=".25"/>
+      <path d="M82 88 C108 78 130 61 149 35 C121 44 96 62 80 85 Z" fill="currentColor" opacity=".42"/>
+      <path d="M101 65 C82 55 68 38 65 15 C85 26 99 44 103 62 Z" fill="currentColor" opacity=".25"/>
+      <path d="M132 27 C148 25 163 17 176 2 C157 8 141 17 128 29 Z" fill="currentColor" opacity=".38"/>
+      <path d="M104 68 C118 62 131 61 146 66 C131 73 118 74 105 72 Z" fill="currentColor" opacity=".3"/>
+      <path d="M46 136 C63 123 82 115 101 111 C87 124 69 134 49 140 Z" fill="currentColor" opacity=".3"/>
+      <path d="M50 131 C62 117 76 109 96 103" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".34"/>
+      <circle cx="136" cy="22" r="1.4" fill="currentColor" opacity=".45"/>
+      <circle cx="152" cy="48" r="1.1" fill="currentColor" opacity=".3"/>
+    </symbol>
+  </svg>
+
+  <!-- 背景：宣纸、墨晕、远山 -->
+  <div class="bg" aria-hidden="true">
+    <div class="bg-paper"></div>
+    <div class="bg-wash w1"></div>
+    <div class="bg-wash w2"></div>
+    <div class="bg-wash w3"></div>
+    <div class="bg-wash w4"></div>
+    <svg class="bg-ridge" viewBox="0 0 1600 450" preserveAspectRatio="none" focusable="false">
+      <path d="M0 318 C150 288 228 238 330 262 C430 285 494 327 605 302 C705 280 770 206 884 227 C992 247 1050 314 1164 297 C1274 281 1350 234 1452 250 C1522 260 1568 284 1600 281 L1600 450 L0 450 Z" fill="#4B4E45" fill-opacity=".05"/>
+      <path d="M0 370 C132 349 222 314 330 324 C450 335 520 365 650 351 C780 337 850 282 980 303 C1110 324 1170 360 1300 349 C1420 338 1520 310 1600 329 L1600 450 L0 450 Z" fill="#4B4E45" fill-opacity=".065"/>
+      <path d="M0 408 C170 392 290 380 450 389 C610 398 710 377 850 386 C1020 396 1160 418 1310 399 C1430 384 1530 390 1600 405 L1600 450 L0 450 Z" fill="#3B3E37" fill-opacity=".07"/>
+      <path d="M0 437 C260 425 420 434 620 430 C820 426 1000 437 1220 433 C1380 430 1500 435 1600 440 L1600 450 L0 450 Z" fill="#3B3E37" fill-opacity=".11"/>
+      <g fill="none" stroke="#C5A059" stroke-width="1.2" opacity=".2">
+        <path d="M98 250 C118 236 142 236 160 250 C170 240 190 240 200 250"/>
+        <path d="M137 262 C153 251 172 251 187 262"/>
+        <path d="M1371 218 C1391 204 1415 204 1433 218 C1443 208 1463 208 1473 218"/>
+        <path d="M1410 230 C1426 219 1445 219 1460 230"/>
+      </g>
+    </svg>
+    <div class="paper-frame">
+      <i class="frame-corner tl"></i>
+      <i class="frame-corner tr"></i>
+      <i class="frame-corner bl"></i>
+      <i class="frame-corner br"></i>
+    </div>
+  </div>
+
+  <div class="app">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="brand" aria-label="问签，每日一签">
+        <span class="brand-seal" aria-hidden="true">問</span>
+        <span class="brand-copy">
+          <span class="brand-name">问签</span>
+          <span class="brand-sub">DAILY ORACLE</span>
+        </span>
+      </div>
+      <div class="topbar-date" id="topDate">2026年12月19日 · 星期六</div>
+      <div class="top-actions">
+        <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="关闭竹声音效" title="竹声音效">
+          <svg class="icon sound-on-icon" aria-hidden="true"><use href="#icon-sound-on"></use></svg>
+          <svg class="icon sound-off-icon" aria-hidden="true"><use href="#icon-sound-off"></use></svg>
+          <span id="soundText">竹声 · 开</span>
+        </button>
+        <button class="reset-btn" id="resetBtn" type="button" title="清除今日记录，重新体验求签流程">
+          <svg class="icon" aria-hidden="true"><use href="#icon-reset"></use></svg>
+          <span>重新求签（体验模式）</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="viewport">
+
+      <!-- ================= 求签视图 ================= -->
+      <section class="view ritual-view is-active" id="ritualView" data-phase="idle" aria-label="求签">
+        <div class="ritual">
+
+          <div class="hero">
+            <p class="eyebrow"><span class="eyebrow-line"></span>东方仪式 · 每日一签<span class="eyebrow-line"></span></p>
+            <h1>心有所问，静候<em>签</em>来</h1>
+            <p class="hero-sub">在晨昏之间，问一段安心</p>
+          </div>
+
+          <!-- 签筒舞台 -->
+          <div class="altar">
+            <div class="altar-sun"></div>
+            <svg class="altar-enso" viewBox="0 0 500 500" aria-hidden="true" focusable="false">
+              <circle cx="250" cy="250" r="214" fill="none" stroke="#2C2C2C" stroke-opacity=".105" stroke-width="15" stroke-linecap="round" stroke-dasharray="1160 186" transform="rotate(-54 250 250)"/>
+              <circle cx="250" cy="250" r="194" fill="none" stroke="#C5A059" stroke-opacity=".26" stroke-width="1.2" stroke-dasharray="2 10"/>
+            </svg>
+            <svg class="bamboo-sprig sprig-left" viewBox="0 0 180 170" aria-hidden="true" focusable="false"><use href="#icon-sprig"></use></svg>
+            <svg class="bamboo-sprig sprig-right" viewBox="0 0 180 170" aria-hidden="true" focusable="false"><use href="#icon-sprig"></use></svg>
+
+            <div class="side-quote side-left" aria-hidden="true"><i></i><span>但行好事</span></div>
+            <div class="side-quote side-right" aria-hidden="true"><i></i><span>莫问前程</span></div>
+
+            <button class="tube-stage" id="tubeButton" type="button" aria-label="点击签筒，开始今日求签">
+              <span class="tube-shadow" aria-hidden="true"></span>
+              <span class="tube-wrap" aria-hidden="true">
+                <span class="tube-art">
+                  <svg class="tube-svg" viewBox="0 0 360 440" role="img" aria-label="一只插着竹签的朱砂色竹制签筒" focusable="false">
+                    <defs>
+                      <linearGradient id="tubeBody" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0" stop-color="#6C1915"/>
+                        <stop offset=".1" stop-color="#8A2420"/>
+                        <stop offset=".27" stop-color="#B2352E"/>
+                        <stop offset=".43" stop-color="#CA4B3D"/>
+                        <stop offset=".58" stop-color="#B4332B"/>
+                        <stop offset=".8" stop-color="#90231E"/>
+                        <stop offset="1" stop-color="#651611"/>
+                      </linearGradient>
+                      <linearGradient id="rimGrad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0" stop-color="#5B3C16"/>
+                        <stop offset=".18" stop-color="#C59A56"/>
+                        <stop offset=".42" stop-color="#F1DCAE"/>
+                        <stop offset=".6" stop-color="#D5AE69"/>
+                        <stop offset=".82" stop-color="#B58843"/>
+                        <stop offset="1" stop-color="#775224"/>
+                      </linearGradient>
+                      <radialGradient id="mouthGrad" cx=".5" cy=".4" r=".7">
+                        <stop offset="0" stop-color="#260B0A"/>
+                        <stop offset=".55" stop-color="#42100E"/>
+                        <stop offset=".84" stop-color="#671713"/>
+                        <stop offset="1" stop-color="#86231C"/>
+                      </radialGradient>
+                      <linearGradient id="stickGrad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0" stop-color="#9A7246"/>
+                        <stop offset=".2" stop-color="#C79E65"/>
+                        <stop offset=".46" stop-color="#F1DFBD"/>
+                        <stop offset=".64" stop-color="#E5C99A"/>
+                        <stop offset=".86" stop-color="#B88B53"/>
+                        <stop offset="1" stop-color="#8E663A"/>
+                      </linearGradient>
+                      <linearGradient id="baseGrad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0" stop-color="#4F3019"/>
+                        <stop offset=".2" stop-color="#8B5A30"/>
+                        <stop offset=".46" stop-color="#B8844D"/>
+                        <stop offset=".68" stop-color="#9A683A"/>
+                        <stop offset=".9" stop-color="#724723"/>
+                        <stop offset="1" stop-color="#4B2D17"/>
+                      </linearGradient>
+                      <linearGradient id="goldBand" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0" stop-color="#96743A"/>
+                        <stop offset=".28" stop-color="#E6C580"/>
+                        <stop offset=".55" stop-color="#F5DDA7"/>
+                        <stop offset=".78" stop-color="#D4AD68"/>
+                        <stop offset="1" stop-color="#94703A"/>
+                      </linearGradient>
+                      <radialGradient id="footShadow" cx=".5" cy=".5" r=".5">
+                        <stop offset="0" stop-color="#2E1B0C" stop-opacity=".34"/>
+                        <stop offset=".6" stop-color="#2E1B0C" stop-opacity=".1"/>
+                        <stop offset="1" stop-color="#2E1B0C" stop-opacity="0"/>
+                      </radialGradient>
+                      <pattern id="weavePat" width="22" height="17" patternUnits="userSpaceOnUse">
+                        <path d="M0 16 L11 1 L22 16" fill="none" stroke="#F6D798" stroke-opacity=".22" stroke-width="1"/>
+                        <path d="M11 0 L11 17" stroke="#F6D798" stroke-opacity=".075" stroke-width="1"/>
+                        <path d="M0 8 H22" stroke="#340C09" stroke-opacity=".15" stroke-width="1"/>
+                      </pattern>
+                    </defs>
+
+                    <!-- 落地投影 -->
+                    <ellipse cx="180" cy="427" rx="88" ry="11" fill="url(#footShadow)"/>
+
+                    <!-- 筒口背面 -->
+                    <ellipse cx="180" cy="90" rx="104" ry="26" fill="#3A0E0C" stroke="#6A4420" stroke-width="3"/>
+                    <ellipse cx="180" cy="91" rx="99" ry="23" fill="url(#mouthGrad)"/>
+
+                    <!-- 竹签（由脚本生成，摇晃时逐根抖动） -->
+                    <g id="sticksLayer"></g>
+
+                    <!-- 签筒筒身 -->
+                    <path d="M75 90 C78 160 93 292 118 356 C124 398 143 416 180 417 C217 416 236 398 242 356 C267 292 282 160 285 90 Z" fill="url(#tubeBody)" stroke="#5A1511" stroke-width="2"/>
+                    <path d="M79 102 C83 165 96 278 121 352 C131 391 149 412 180 413 C211 412 229 391 239 352 C264 278 277 165 281 102 Z" fill="url(#weavePat)" opacity=".8"/>
+
+                    <!-- 筒身明暗 -->
+                    <path d="M96 122 C100 196 111 282 133 357" fill="none" stroke="#FFE2B0" stroke-opacity=".16" stroke-width="15" stroke-linecap="round"/>
+                    <path d="M270 108 C264 192 248 304 224 377" fill="none" stroke="#3D0A08" stroke-opacity=".3" stroke-width="24" stroke-linecap="round"/>
+                    <path d="M262 118 C254 198 238 297 216 367" fill="none" stroke="#FFD8A4" stroke-opacity=".08" stroke-width="7" stroke-linecap="round"/>
+
+                    <!-- 上部金箍 -->
+                    <path d="M81 146 C128 164 232 164 279 146 L278 158 C231 176 129 176 82 158 Z" fill="url(#goldBand)" stroke="#76521F" stroke-width="1"/>
+                    <path d="M83 152 C130 170 230 170 277 152" fill="none" stroke="#FFF1C9" stroke-opacity=".5" stroke-width="1.1"/>
+
+                    <!-- 中部签牌 -->
+                    <ellipse cx="180" cy="242" rx="54" ry="68" fill="none" stroke="#E6C078" stroke-opacity=".42" stroke-width="1.2" stroke-dasharray="2 5"/>
+                    <ellipse cx="180" cy="242" rx="41" ry="55" fill="#F2E5CB" stroke="#D7B46E" stroke-width="3.5"/>
+                    <ellipse cx="180" cy="242" rx="34.5" ry="48" fill="none" stroke="#B22222" stroke-opacity=".55" stroke-width="1.2"/>
+                    <text x="180" y="226" text-anchor="middle" dominant-baseline="central" font-family="'Kaiti SC','STKaiti','KaiTi','SimSun',serif" font-weight="700" font-size="33" fill="#B22222">求</text>
+                    <path d="M163 244 H197" stroke="#C5A059" stroke-opacity=".8" stroke-width="1.2"/>
+                    <path d="M180 240 l4 4 -4 4 -4 -4 Z" fill="#B22222"/>
+                    <text x="180" y="262" text-anchor="middle" dominant-baseline="central" font-family="'Kaiti SC','STKaiti','KaiTi','SimSun',serif" font-weight="700" font-size="33" fill="#B22222">签</text>
+
+                    <!-- 下部金箍 -->
+                    <path d="M100 321 C145 340 215 340 260 321 L258 332 C213 351 147 351 102 332 Z" fill="url(#goldBand)" stroke="#76521F" stroke-width="1"/>
+                    <path d="M102 327 C147 346 213 346 258 327" fill="none" stroke="#FFF1C9" stroke-opacity=".46" stroke-width="1.1"/>
+
+                    <!-- 木质底座 -->
+                    <path d="M116 355 C136 373 150 378 180 378 C210 378 224 373 244 355 L239 381 C232 404 216 420 180 422 C144 420 128 404 121 381 Z" fill="url(#baseGrad)" stroke="#593619" stroke-width="1.6"/>
+                    <path d="M119 365 C140 383 220 383 241 365" fill="none" stroke="#E2BE79" stroke-opacity=".7" stroke-width="1.8"/>
+                    <path d="M124 381 C144 396 216 396 236 381" fill="none" stroke="#D7B572" stroke-opacity=".36" stroke-width="1.1"/>
+                    <path d="M180 393 l5 5 -5 5 -5 -5 Z" fill="none" stroke="#E9C886" stroke-opacity=".62" stroke-width="1.2"/>
+                    <path d="M132 402 C150 415 210 415 228 402" fill="none" stroke="#3F220F" stroke-opacity=".42" stroke-width="2" stroke-linecap="round"/>
+
+                    <!-- 筒口金边（压在竹签根部之上，形成"签入筒中"的遮挡） -->
+                    <ellipse cx="180" cy="90" rx="105" ry="26" fill="none" stroke="url(#rimGrad)" stroke-width="8"/>
+                    <ellipse cx="180" cy="90" rx="109.5" ry="30" fill="none" stroke="#7C5625" stroke-opacity=".58" stroke-width="1.3"/>
+                    <ellipse cx="180" cy="90" rx="100.5" ry="22" fill="none" stroke="#4A100D" stroke-opacity=".68" stroke-width="1.7"/>
+                    <path d="M88 100 C122 120 238 120 272 100" fill="none" stroke="#FFEBC0" stroke-opacity=".62" stroke-width="1.9" stroke-linecap="round"/>
+                    <path d="M92 84 C122 68 238 68 268 84" fill="none" stroke="#FFEBC0" stroke-opacity=".22" stroke-width="1.4" stroke-linecap="round"/>
+                    <path d="M82 111 C128 131 232 131 278 111" fill="none" stroke="#350B09" stroke-opacity=".44" stroke-width="4.5" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                <!-- 出签：一根竹签自筒口缓缓升起 -->
+                <span class="flying-clip">
+                  <span class="flying-stick"><span class="fs-text" id="flyingStickText">签</span></span>
+                </span>
+              </span>
+            </button>
+
+            <div class="altar-rule" aria-hidden="true"></div>
+            <div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+
+          <!-- 引导文案与按钮 -->
+          <div class="guide">
+            <p class="guide-text" id="guideText">诚心默念所求之事，点击求签</p>
+            <p class="guide-sub" id="guideSub">轻闭双目 · 静心三息 · 轻摇签筒</p>
+            <button class="draw-btn" id="drawBtn" type="button">
+              <span id="drawBtnLabel">开始求签</span>
+            </button>
+            <button class="motion-hint" id="motionBtn" type="button" aria-label="开启摇一摇求签，也可以直接点击签筒">
+              <svg class="icon" aria-hidden="true"><use href="#icon-shake"></use></svg>
+              <span id="motionText">亦可轻摇手机 · 或轻点签筒</span>
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= 灵签详情视图 ================= -->
+      <section class="view result-view" id="resultView" aria-label="今日已求得之签" aria-hidden="true" inert>
+        <article class="fortune-card" id="fortuneCard" data-grade="aa" aria-labelledby="fortuneTitle">
+          <i class="card-corner c-tl" aria-hidden="true"></i>
+          <i class="card-corner c-tr" aria-hidden="true"></i>
+          <i class="card-corner c-bl" aria-hidden="true"></i>
+          <i class="card-corner c-br" aria-hidden="true"></i>
+
+          <header class="card-top">
+            <div class="card-brand">
+              <span class="mini-seal" aria-hidden="true">問</span>
+              <span class="card-brand-text">
+                <span class="card-brand-name">问签</span>
+                <span class="card-brand-sub">DAILY ORACLE</span>
+              </span>
+            </div>
+            <div class="card-date">
+              <span class="card-date-status">今日已求得之签</span>
+              <span class="card-date-dot" aria-hidden="true"></span>
+              <time id="cardDate" datetime="2026-12-19">2026.12.19</time>
+            </div>
+          </header>
+
+          <div class="card-rule" aria-hidden="true"><span></span></div>
+
+          <div class="card-body" id="cardBody">
+            <div class="fortune-layout">
+
+              <!-- 古风竖排签诗笺 -->
+              <section class="poem-panel" aria-label="签诗">
+                <div class="poem-head">
+                  <div class="poem-no-wrap">
+                    <div class="poem-no" id="fortuneNumber">第一签</div>
+                    <div class="poem-no-sub">FORTUNE OF TODAY</div>
+                  </div>
+                  <div class="grade-seal" id="gradeSeal" aria-label="签的吉凶等级"><span id="gradeSealText">上上签</span></div>
+                </div>
+                <div class="poem-center">
+                  <span class="poem-label" aria-hidden="true">签诗</span>
+                  <div class="poem-lines" id="poemLines" aria-hidden="true"></div>
+                </div>
+                <p class="sr-only" id="poemSr"></p>
+              </section>
+
+              <!-- 浅释 / 四维运势 / 宜忌 -->
+              <section class="reading-panel" aria-label="签文解读">
+                <div class="reading-head">
+                  <p class="reading-kicker">签文浅释</p>
+                  <h2 id="fortuneTitle" tabindex="-1">柳暗花明</h2>
+                </div>
+                <p class="reading-text" id="fortuneReading"></p>
+                <div class="fortunes" id="fortunes" aria-label="分项运势"></div>
+                <div class="advices" aria-label="今日宜忌">
+                  <div class="advice yi" role="group" aria-label="今日宜">
+                    <span class="advice-label" aria-hidden="true">宜</span>
+                    <div class="advice-tags" id="yiTags"></div>
+                  </div>
+                  <div class="advice ji" role="group" aria-label="今日忌">
+                    <span class="advice-label" aria-hidden="true">忌</span>
+                    <div class="advice-tags" id="jiTags"></div>
+                  </div>
+                </div>
+              </section>
+
+            </div>
+          </div>
+
+          <footer class="card-foot">
+            <p class="blessing">
+              <span class="blessing-label">今日签语</span>
+              <span class="blessing-text" id="blessingText"></span>
+            </p>
+            <div class="card-actions">
+              <button class="btn-copy" id="copyBtn" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
+                <span id="copyBtnText">复制签文</span>
+              </button>
+              <button class="btn-save" id="saveBtn" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>
+                <span id="saveBtnText">保存签文卡片</span>
+              </button>
+            </div>
+          </footer>
+        </article>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript-note">求签需静心，也需一点 Javascript。<br>请在浏览器设置中启用 JavaScript 后，刷新本页再试。</div>
+  </noscript>
+
+  <script>
+/* ==========================================================================
+   问签 · 签文数据
+   20 支签：上上签 4 / 上吉签 4 / 中吉签 5 / 中平签 4 / 下下签 3
+   ========================================================================== */
+
+const FORTUNE_AXES = [
+  { key: 'career', label: '事业', glyph: '业' },
+  { key: 'wealth', label: '财运', glyph: '财' },
+  { key: 'love', label: '姻缘', glyph: '缘' },
+  { key: 'health', label: '健康', glyph: '康' }
+];
+
+const GRADE_META = {
+  '上上签': { key: 'aa', color: '#B22222' },
+  '上吉签': { key: 'aj', color: '#AD3D2B' },
+  '中吉签': { key: 'zj', color: '#9B763C' },
+  '中平签': { key: 'zp', color: '#625E56' },
+  '下下签': { key: 'xx', color: '#6C2D2A' }
+};
+
+const FORTUNES = [
+  {
+    id: 1,
+    number: '第一签',
+    level: '上上签',
+    title: '云开见月',
+    poem: ['云开月现照千山', '路转峰回自有天', '但把初心安放好', '顺风一路到平安'],
+    reading: '先前的犹疑与等待，正如云层暂遮明月。请相信，你认真积攒的每一步都作数。此刻不必再反复张望，把心安放在当下，顺着已经看清的方向稳稳前行，转机与好消息正在路上。',
+    fortunes: {
+      career: { stars: 5, note: '云梯有路，贵人相扶' },
+      wealth: { stars: 5, note: '水道既通，财自缓缓来' },
+      love: { stars: 4, note: '真心有应，细水长流' },
+      health: { stars: 4, note: '神清气爽，宜走近山水' }
+    },
+    yi: ['登高望远', '主动联系一位贵人', '开窗迎晨光'],
+    ji: ['反复犹疑', '借他人之口定义自己', '熬夜伤神'],
+    blessing: '云开月明，所行皆有回响。'
+  },
+  {
+    id: 2,
+    number: '第二签',
+    level: '上上签',
+    title: '风生水起',
+    poem: ['好风借力上青云', '活水穿林自有声', '蓄势多年今始发', '一帆高举入长空'],
+    reading: '你已在水面下沉默了许久，如今风与水都来相帮。眼前的顺遂不是侥幸，而是长期积累的回响。趁着心气清明，大胆把计划再向前推一步；越是顺境，越要记得谦和与感恩，福气才会留得更久。',
+    fortunes: {
+      career: { stars: 5, note: '势头正盛，可担重任' },
+      wealth: { stars: 5, note: '财源渐旺，量入为出更好' },
+      love: { stars: 4, note: '有缘相遇，真诚最动人' },
+      health: { stars: 4, note: '精力正足，运动有度' }
+    },
+    yi: ['洽谈合作', '启动一项计划', '晨起散步'],
+    ji: ['得意忘形', '贪多求快', '轻视小细节'],
+    blessing: '借得好风，扶摇直上九万里。'
+  },
+  {
+    id: 3,
+    number: '第三签',
+    level: '上上签',
+    title: '金玉满堂',
+    poem: ['春风入户石榴红', '五谷盈仓岁事丰', '与善同行自有兰', '一门和顺福无穷'],
+    reading: '这是丰盈与和合的签象。你所耕耘的田地，正在迎来结实的季节。财运与家运都宜以“共享”来滋养：请客、赠礼、说一句真心的感谢，让好意流动起来。内心富足，才是真正的满堂金玉。',
+    fortunes: {
+      career: { stars: 5, note: '功不唐捐，众望所归' },
+      wealth: { stars: 5, note: '正财丰沛，宜蓄亦宜分享' },
+      love: { stars: 5, note: '两心相照，添一份仪式感' },
+      health: { stars: 4, note: '气血和顺，饮食有节' }
+    },
+    yi: ['犒赏自己与家人', '置办一件称心的物件', '说一句真心的感谢'],
+    ji: ['铺张浪费', '攀比炫耀', '把好意当作理所当然'],
+    blessing: '仓廪充实，门庭和暖，福气相续。'
+  },
+  {
+    id: 4,
+    number: '第四签',
+    level: '上上签',
+    title: '松柏长青',
+    poem: ['岁寒然后见松青', '雪压霜欺不改容', '心有根基无惧风', '长将清气养襟胸'],
+    reading: '外境或有寒暖起落，你心中的定力却比想象中更坚韧。这支持续成长的签，提醒你不必与人争一时长短，把根扎深，把功课做足。守住长期主义，时间会替你说话，你的名字终将被人郑重提起。',
+    fortunes: {
+      career: { stars: 5, note: '根基稳固，功到自然成' },
+      wealth: { stars: 4, note: '稳健积累，久守必有得' },
+      love: { stars: 4, note: '相知相守，平淡里见真' },
+      health: { stars: 5, note: '筋骨强健，作息有常' }
+    },
+    yi: ['坚持长期习惯', '静心读书', '向可靠的前辈请教'],
+    ji: ['与人争一时长短', '心浮气躁', '半途废功'],
+    blessing: '根深叶茂，松风入怀，岁月自会成全。'
+  },
+  {
+    id: 5,
+    number: '第五签',
+    level: '上吉签',
+    title: '紫气东来',
+    poem: ['紫气东来旭日升', '春风并辔入柴门', '万事从容皆有度', '福星高照有缘人'],
+    reading: '东方既白，紫气徐来。近期可能有好消息、好相遇，或是某个久悬的心愿忽然有了眉目。好运偏爱有准备且心平气和的人：把屋子收拾清爽，把计划列得明白，再从容出门，喜事自然近身。',
+    fortunes: {
+      career: { stars: 4, note: '渐入佳境，宜顺势展才' },
+      wealth: { stars: 4, note: '有进有守，偏财有惊喜' },
+      love: { stars: 4, note: '桃花将动，宜主动一步' },
+      health: { stars: 4, note: '怡情养性，早睡养肝' }
+    },
+    yi: ['出门走走', '整理居所', '赴一场久违的约'],
+    ji: ['宅居不出', '妄自菲薄', '久坐不起'],
+    blessing: '紫气萦门，今日常有小欢喜。'
+  },
+  {
+    id: 6,
+    number: '第六签',
+    level: '上吉签',
+    title: '春风得意',
+    poem: ['春风得意马蹄轻', '十里花光一路明', '去岁读书灯火冷', '今朝收得满囊馨'],
+    reading: '往日的辛苦没有被辜负，如今已到花光满路的时候。考试、面试、提案或一段用心的关系，都可能迎来称心的回音。请你坦然受之，无需过度自谦；把这份喜悦分给陪伴你的人，喜上加喜。',
+    fortunes: {
+      career: { stars: 4, note: '耕耘有获，宜大方展示' },
+      wealth: { stars: 4, note: '酬劳可期，莫忘留有余地' },
+      love: { stars: 4, note: '笑颜近人，良缘易结' },
+      health: { stars: 4, note: '喜则气缓，勿忘劳逸结合' }
+    },
+    yi: ['展示成果', '给家人报喜', '重读旧笔记'],
+    ji: ['患得患失', '过度谦虚', '大喜后暴饮暴食'],
+    blessing: '一路生花，所愿渐次落袋。'
+  },
+  {
+    id: 7,
+    number: '第七签',
+    level: '上吉签',
+    title: '喜鹊临门',
+    poem: ['梅梢喜鹊报新晴', '门巷今朝有笑声', '好事随春次第至', '且收佳讯入怀中'],
+    reading: '喜鹊落在窗前，是寻常日子里的好意头。今天适合与久未联络的人说声近况，也适合打开家门，让光亮和人声进来。一份意想不到的问候，一次久违的重逢，都可能是好消息的开端。',
+    fortunes: {
+      career: { stars: 4, note: '人缘助运，合作有喜' },
+      wealth: { stars: 4, note: '小财入账，皆因好信用' },
+      love: { stars: 5, note: '心意相通，宜坦诚相约' },
+      health: { stars: 4, note: '心情舒畅，气色红润' }
+    },
+    yi: ['发出久违的问候', '分享一件好消息', '与亲友聚餐'],
+    ji: ['独来独往', '翻旧账', '冷落关心你的人'],
+    blessing: '喜鹊登枝，好事正在临门的路上。'
+  },
+  {
+    id: 8,
+    number: '第八签',
+    level: '上吉签',
+    title: '鱼跃龙门',
+    poem: ['碧波深处蓄锋芒', '一跃龙门万里长', '昔日潜心皆作数', '今朝振翼入云乡'],
+    reading: '你正站在由量变走向质变的门槛上。也许需要当众发言、递交作品或迈入一个更大的舞台。别急着临阵退缩，你准备得比自己以为的更充分。把目光放远一点，跨过去，那里有新的天地与同行者。',
+    fortunes: {
+      career: { stars: 5, note: '跃迁在望，宜勇挑重担' },
+      wealth: { stars: 4, note: '随阶而升，收入有进展' },
+      love: { stars: 4, note: '同频者将至，宜敞开心' },
+      health: { stars: 4, note: '气机向上，运动解郁' }
+    },
+    yi: ['投递方案', '报名学习', '跨出舒适区一步'],
+    ji: ['临阵退缩', '闭门造车', '轻视基本功'],
+    blessing: '积厚成势，一跃成龙。'
+  },
+  {
+    id: 9,
+    number: '第九签',
+    level: '中吉签',
+    title: '静水流深',
+    poem: ['水静流深不见痕', '山高不语自成尊', '不求一夕惊天下', '但积微功到海门'],
+    reading: '真正深厚的力量，往往不喧哗。你可能觉得最近进展缓慢，其实是在向下扎根。别被别人的节奏带乱，把每天的功课做扎实，把该学的东西弄懂。看似安静的时光，正在为你积蓄长远的回声。',
+    fortunes: {
+      career: { stars: 3, note: '稳中有进，不宜求快' },
+      wealth: { stars: 3, note: '以稳为先，细水长流' },
+      love: { stars: 4, note: '日久见心，慢热亦可贵' },
+      health: { stars: 4, note: '调息养神，固本培元' }
+    },
+    yi: ['专注一件小事', '记录进度', '练习一门基本功'],
+    ji: ['急功近利', '频繁更换方向', '炫耀未成之事'],
+    blessing: '静水流深，厚积而后薄发。'
+  },
+  {
+    id: 10,
+    number: '第十签',
+    level: '中吉签',
+    title: '月照松间',
+    poem: ['明月松间照夜清', '一泓秋水映心明', '浮云散去原无事', '且听流泉缓缓声'],
+    reading: '此签如一阵夜风，替人拂去心头的浮云。很多困扰并非事实，而是反复推演后的焦虑。今晚早一点放下手机，到月光或灯光下走走。当你肯把心放宽，再难的事也会显出清楚的次序。',
+    fortunes: {
+      career: { stars: 3, note: '守正而行，渐见眉目' },
+      wealth: { stars: 3, note: '平淡守常，勿起贪念' },
+      love: { stars: 4, note: '坦诚相待，误会可解' },
+      health: { stars: 4, note: '安神定志，宜早入眠' }
+    },
+    yi: ['独处十分钟', '亲近水边或月色', '写下三件感恩的小事'],
+    ji: ['夜里反复内耗', '翻看过往旧事', '借酒消愁'],
+    blessing: '月来照心，清风自会解开万千结。'
+  },
+  {
+    id: 11,
+    number: '第十一签',
+    level: '中吉签',
+    title: '细水长流',
+    poem: ['涓涓细水汇长流', '不向东江急处求', '日日添柴炉火暖', '寻常岁月亦无忧'],
+    reading: '这是一支属于日常的吉签。不要小看一杯按时喝的水、一餐用心的饭，或每天读下的十页书。此刻所求不必一蹴而就，持续做正确的小事，生活会在不知不觉间回温。细水长流，才最经得起岁月。',
+    fortunes: {
+      career: { stars: 3, note: '日拱一卒，稳步向前' },
+      wealth: { stars: 4, note: '小有结余，积少成多' },
+      love: { stars: 4, note: '平淡温柔，最可长久' },
+      health: { stars: 4, note: '规律三餐，细养脾胃' }
+    },
+    yi: ['坚持记账', '认真吃一顿早餐', '给绿植浇水'],
+    ji: ['暴饮暴食', '冲动消费', '三天打鱼两天晒网'],
+    blessing: '细水长流，寻常日子最养人。'
+  },
+  {
+    id: 12,
+    number: '第十二签',
+    level: '中吉签',
+    title: '花开有时',
+    poem: ['春兰秋菊各有期', '莫叹花开还未迟', '守得枝头一点绿', '东风来日满芳枝'],
+    reading: '每朵花都有自己的节气。你看见别人盛开，难免心里着急；但这支签轻轻告诉你，未开不是不能开，只是在等属于你的时令。继续浇水、向阳、除虫，别用他人的时间表催自己，花期到了，自会满枝生香。',
+    fortunes: {
+      career: { stars: 3, note: '时机未熟，润色实力' },
+      wealth: { stars: 3, note: '量力而行，细水可期' },
+      love: { stars: 4, note: '静候良缘，切莫将就' },
+      health: { stars: 4, note: '顺应四时，勿再熬夜' }
+    },
+    yi: ['给榜样写一封信', '培养一项长期爱好', '早睡一小时'],
+    ji: ['拿别人的尺量自己', '拔苗助长', '因比较而自弃'],
+    blessing: '花有花期，你有你的春天。'
+  },
+  {
+    id: 13,
+    number: '第十三签',
+    level: '中吉签',
+    title: '竹报平安',
+    poem: ['小院青竹映窗纱', '风过轻吟似故家', '无事此心常自在', '平安二字胜繁华'],
+    reading: '平安本身，就是很深的福泽。签诗提醒你把日子过得安稳有序：给家里打个电话，修一修松动的椅脚，把药箱收拾妥当。别让对远方的担忧耗掉眼前的快乐。守住身心与家人的安康，其余皆可慢慢来。',
+    fortunes: {
+      career: { stars: 3, note: '守成有余，勿过操劳' },
+      wealth: { stars: 3, note: '收支相抵，安全第一' },
+      love: { stars: 4, note: '家人和顺，小误会易解' },
+      health: { stars: 4, note: '无大碍，微恙宜早调' }
+    },
+    yi: ['给父母打电话', '体检或整理药箱', '早归安歇'],
+    ji: ['逞强熬夜', '轻信偏方', '为未发生之事忧虑'],
+    blessing: '竹报平安，一灯如豆也温柔。'
+  },
+  {
+    id: 14,
+    number: '第十四签',
+    level: '中平签',
+    title: '青山有约',
+    poem: ['青山不向人前语', '流水何曾为客忙', '今日且行今日路', '一程风雨一程香'],
+    reading: '今日运势如山路平缓，无大起大落，却也不乏风景。若心里总惦记着“结果”，反而容易忽略脚下的花木。此签劝你少问远路，多做好眼前的一步。与亲友同行，或独自安静做事，各有各的收获。',
+    fortunes: {
+      career: { stars: 3, note: '按部就班，守好本位' },
+      wealth: { stars: 3, note: '平进平出，不宜投机' },
+      love: { stars: 3, note: '随缘而处，勿急定论' },
+      health: { stars: 4, note: '步履轻健，可近青山' }
+    },
+    yi: ['按计划完成一件难事', '整理书桌', '午后晒太阳'],
+    ji: ['三心二意', '盲目跟风', '对亲近的人发脾气'],
+    blessing: '山高水长，不必慌张，自有方向。'
+  },
+  {
+    id: 15,
+    number: '第十五签',
+    level: '中平签',
+    title: '闲云野鹤',
+    poem: ['闲云一朵任西东', '野鹤无心入碧空', '世上荣枯皆有数', '且将杯酒对清风'],
+    reading: '此签宜“松”不宜“紧”。你可能绷得太久了，越想掌控一切，心越难安。不妨给自己留半日闲暇，泡一壶茶，看云、听雨、慢行。很多答案不会在追赶中出现，而是等你松手之后，悄悄来到心里。',
+    fortunes: {
+      career: { stars: 3, note: '不必强求，先稳住心' },
+      wealth: { stars: 3, note: '守好钱包，静待时机' },
+      love: { stars: 3, note: '给彼此空间，反而更近' },
+      health: { stars: 3, note: '劳逸结合，勿再透支' }
+    },
+    yi: ['午后散步', '听一段纯音乐', '给安排留白'],
+    ji: ['过度思虑', '盲目跟风', '勉强应酬'],
+    blessing: '心若无闲事，日日都是好时节。'
+  },
+  {
+    id: 16,
+    number: '第十六签',
+    level: '中平签',
+    title: '守得云开',
+    poem: ['守得云开见月明', '莫因夜半便心惊', '寒灯一点犹相照', '再向前程步自平'],
+    reading: '眼前或许有阻滞，事与愿违的疲惫感来得有些重。但“守得云开”四字，正是此签的用意：此刻不必再硬冲，把能做的部分做稳，把没法控制的暂且放宽。今晚好好睡一觉，明日再走，脚步会比今天轻。',
+    fortunes: {
+      career: { stars: 3, note: '暂缓锋芒，蓄力待时' },
+      wealth: { stars: 3, note: '谨慎开支，守本为上' },
+      love: { stars: 3, note: '少些猜疑，多些倾听' },
+      health: { stars: 3, note: '倦意明显，务必歇息' }
+    },
+    yi: ['按时休息', '向信任的人说说心事', '复盘而非自责'],
+    ji: ['钻牛角尖', '意气用事', '熬夜赶工'],
+    blessing: '再守一程，云开时月色正好。'
+  },
+  {
+    id: 17,
+    number: '第十七签',
+    level: '下下签',
+    title: '破而后立',
+    poem: ['枯枝落尽见空林', '旧瓦随风化碎阴', '莫恋残炉一点火', '新犁翻土种春深'],
+    reading: '此签落笔较重，却并非绝路，而是“破而后立”的提醒。若某段关系、某个打算已反复让你疲惫，请先承认它走到了转折处。把该断的断干净，把该补的功课补上，腾出的空地才有新芽。你失去的，往往是本来就不合适的东西。',
+    fortunes: {
+      career: { stars: 1, note: '旧路难行，先停再看' },
+      wealth: { stars: 1, note: '破耗之象，守财为上' },
+      love: { stars: 2, note: '缘分生隙，坦诚或体面放下' },
+      health: { stars: 2, note: '心神耗损，务必静养' }
+    },
+    yi: ['停下脚步复盘', '请教一位信得过的长者', '远离消耗你的人和事'],
+    ji: ['死撑到底', '追加投入', '借酒消愁'],
+    blessing: '舍旧迎新，寒尽处便是春生。'
+  },
+  {
+    id: 18,
+    number: '第十八签',
+    level: '下下签',
+    title: '度脱迷津',
+    poem: ['雾锁重江不见舟', '乱云低岸使人愁', '忽闻隔寺钟声起', '惊破迷梦一沙鸥'],
+    reading: '你或许正被纷杂的念头与消息困住，越急越辨不清方向。此签提醒你：不要在慌乱中做重大决定，也莫听信风言风语。先让自己“出门”看一看——找一个可以安心说话的人，或到高处、水边吹吹风。钟声一响，雾会散，路会重新出现。',
+    fortunes: {
+      career: { stars: 2, note: '方向未明，守好本分' },
+      wealth: { stars: 2, note: '切勿冒险，防心急误事' },
+      love: { stars: 2, note: '误会未解，先别追问' },
+      health: { stars: 2, note: '情绪起伏，呼吸调匀' }
+    },
+    yi: ['整理思绪', '少看纷乱消息', '与朋友同行散心'],
+    ji: ['仓促决策', '翻看旧账', '独自闷在心里'],
+    blessing: '雾散船明，渡口就在下一程。'
+  },
+  {
+    id: 19,
+    number: '第十九签',
+    level: '下下签',
+    title: '苦尽甘来',
+    poem: ['连山宿雨夜风寒', '小径泥深行路难', '咬牙再闯三两步', '东方红日一轮丹'],
+    reading: '黑夜与泥泞真实存在，但“苦尽甘来”不是安慰，而是此签的应期。眼下的难处正磨去你的浮躁，让你看清谁愿意为你撑伞。把大目标拆成今天能走的一小步，别在离黎明最近的时候松手。熬过去，你会感谢此刻没有放弃的自己。',
+    fortunes: {
+      career: { stars: 2, note: '辛苦暂多，勿急求功' },
+      wealth: { stars: 2, note: '收信尚迟，量入为出' },
+      love: { stars: 2, note: '情绪敏感，别推远在意的人' },
+      health: { stars: 2, note: '防寒保暖，别硬扛' }
+    },
+    yi: ['把计划拆成三小步', '与家人吃顿热饭', '早睡养精蓄锐'],
+    ji: ['自暴自弃', '盲目借贷', '在深夜做决定'],
+    blessing: '苦尽甘来，你的坚持自有回音。'
+  },
+  {
+    id: 20,
+    number: '第二十签',
+    level: '下下签',
+    title: '退一步宽',
+    poem: ['暂收心事上高台', '风雨何须入怀来', '退一步时天自阔', '明朝花向暖阳开'],
+    reading: '下下签并非注定坏事，而是一声及时的提醒：此刻不宜恋战，更不宜硬碰硬。退一步、放一放，给事情留出回旋的余地，也给自己留出喘息。换一个角度看，今日的“退”正是明日的转机。先护住自己，再从容料理后续。',
+    fortunes: {
+      career: { stars: 2, note: '锋芒宜收，以退为进' },
+      wealth: { stars: 2, note: '不宜借贷，保守理财' },
+      love: { stars: 2, note: '先冷静，莫逞一时口舌' },
+      health: { stars: 2, note: '放松肩颈，舒解压力' }
+    },
+    yi: ['深呼吸三次', '写下来再决定', '整理房间也整理心'],
+    ji: ['钻牛角尖', '硬碰硬', '独自闷在心里'],
+    blessing: '退一步，海阔天空；缓一缓，自有转机。'
+  }
+];
+
+/* ==========================================================================
+   问签 · 每日一签 — 交互脚本（原生 JavaScript，无依赖）
+   求签 → 摇筒 → 出签 → 解签；每日锁定；复制分享；Canvas 海报；Web Audio；摇一摇
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'wenqian.daily.v1';
+  const SOUND_KEY = 'wenqian.sound.v1';
+  const LAST_KEY = 'wenqian.last.v1';
+  const DRAW_SHAKE_MS = 1750;
+  const RISE_HOLD_MS = 1120;
+  const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  const POSTER_FONT_KAI = '"STKaiti","KaiTi","Kaiti SC","KaiTi_GB2312","FangSong","STFangsong","Noto Serif CJK SC","Songti SC","SimSun",serif';
+  const POSTER_FONT_SERIF = '"Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong","SimSun",serif';
+  const POSTER_FONT_SANS = '"Segoe UI","Arial",sans-serif';
+
+  function $(id) { return document.getElementById(id); }
+
+  const ritualView = $('ritualView');
+  const resultView = $('resultView');
+  const drawBtn = $('drawBtn');
+  const drawBtnLabel = $('drawBtnLabel');
+  const tubeButton = $('tubeButton');
+  const motionBtn = $('motionBtn');
+  const motionText = $('motionText');
+  const guideText = $('guideText');
+  const guideSub = $('guideSub');
+  const flyingStickText = $('flyingStickText');
+  const topDate = $('topDate');
+  const soundBtn = $('soundBtn');
+  const soundText = $('soundText');
+  const resetBtn = $('resetBtn');
+  const fortuneCard = $('fortuneCard');
+  const gradeSeal = $('gradeSeal');
+  const gradeSealText = $('gradeSealText');
+  const fortuneNumber = $('fortuneNumber');
+  const fortuneTitle = $('fortuneTitle');
+  const fortuneReading = $('fortuneReading');
+  const poemLines = $('poemLines');
+  const poemSr = $('poemSr');
+  const fortunesEl = $('fortunes');
+  const yiTags = $('yiTags');
+  const jiTags = $('jiTags');
+  const blessingText = $('blessingText');
+  const cardDate = $('cardDate');
+  const cardBody = $('cardBody');
+  const copyBtn = $('copyBtn');
+  const copyBtnText = $('copyBtnText');
+  const saveBtn = $('saveBtn');
+  const saveBtnText = $('saveBtnText');
+  const toastEl = $('toast');
+
+  let todayKey = dateKeyOf(new Date());
+  let state = 'idle';               // idle → drawing → rising → result
+  let pendingFortune = null;
+  let currentFortune = null;
+  let timers = [];
+  let toastTimer = 0;
+  let copyResetTimer = 0;
+
+  let soundOn = storageGet(SOUND_KEY) !== 'off';
+  let audioCtx = null;
+  let sfxBus = null;
+  let noiseBuffer = null;
+
+  let motionAttached = false;
+  let lastAcc = null;
+  let lastMotionAt = 0;
+  let lastShakeAt = 0;
+
+  /* ============================== 基础工具 ============================== */
+
+  function pad2(number) { return String(number).padStart(2, '0'); }
+
+  function dateKeyOf(date) {
+    return date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate());
+  }
+
+  function formatDateLong(date) {
+    return date.getFullYear() + '年' + (date.getMonth() + 1) + '月' + date.getDate() + '日 · ' + WEEKDAYS[date.getDay()];
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function storageGet(key) {
+    try { return window.localStorage.getItem(key); } catch (error) { return null; }
+  }
+
+  function storageSet(key, value) {
+    try { window.localStorage.setItem(key, value); return true; } catch (error) { return false; }
+  }
+
+  function storageRemove(key) {
+    try { window.localStorage.removeItem(key); } catch (error) { /* 存储不可用时静默降级 */ }
+  }
+
+  function schedule(fn, ms) {
+    const id = window.setTimeout(function () {
+      timers = timers.filter(function (timerId) { return timerId !== id; });
+      fn();
+    }, ms);
+    timers.push(id);
+    return id;
+  }
+
+  function clearTimers() {
+    timers.forEach(function (id) { window.clearTimeout(id); });
+    timers = [];
+  }
+
+  function showToast(message, duration) {
+    window.clearTimeout(toastTimer);
+    toastEl.textContent = message;
+    toastEl.classList.remove('is-visible');
+    // 连续提示时重新触发过渡
+    void toastEl.offsetWidth;
+    toastEl.classList.add('is-visible');
+    toastTimer = window.setTimeout(function () {
+      toastEl.classList.remove('is-visible');
+      toastTimer = 0;
+    }, duration || 2600);
+  }
+
+  function randomBelow(max) {
+    if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+      const bucket = new Uint32Array(1);
+      const limit = Math.floor(0x100000000 / max) * max;
+      let value;
+      do {
+        window.crypto.getRandomValues(bucket);
+        value = bucket[0];
+      } while (value >= limit);
+      return value % max;
+    }
+    return Math.floor(Math.random() * max);
+  }
+
+  function pickFortune() {
+    const lastId = Number(storageGet(LAST_KEY));
+    let pool = FORTUNES.filter(function (item) { return item.id !== lastId; });
+    if (!pool.length) pool = FORTUNES;
+    const chosen = pool[randomBelow(pool.length)];
+    storageSet(LAST_KEY, String(chosen.id));
+    return chosen;
+  }
+
+  function readTodayRecord() {
+    const raw = storageGet(STORAGE_KEY);
+    if (!raw) return null;
+    try {
+      const record = JSON.parse(raw);
+      if (!record || record.date !== todayKey) return null;
+      const fortuneId = Number(record.fortuneId);
+      if (!FORTUNES.some(function (item) { return item.id === fortuneId; })) return null;
+      return { date: record.date, fortuneId: fortuneId };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function saveTodayRecord(fortune) {
+    const record = {
+      version: 1,
+      date: todayKey,
+      fortuneId: fortune.id,
+      fortuneNumber: fortune.number,
+      fortuneLevel: fortune.level,
+      drawnAt: new Date().toISOString()
+    };
+    storageSet(STORAGE_KEY, JSON.stringify(record));
+  }
+
+  function removeTodayRecord() { storageRemove(STORAGE_KEY); }
+
+  /* ============================== 数据校验 ============================== */
+
+  function validateData() {
+    FORTUNES.forEach(function (fortune, index) {
+      if (!fortune || fortune.id !== index + 1) throw new Error('签文数据编号有误：' + index);
+      if (!GRADE_META[fortune.level]) throw new Error('未知签级：' + fortune.level);
+      if (!Array.isArray(fortune.poem) || fortune.poem.length !== 4) throw new Error('签诗应为四句：' + fortune.id);
+      if (!fortune.reading || !fortune.title || !fortune.number) throw new Error('签文内容不完整：' + fortune.id);
+      if (!Array.isArray(fortune.yi) || !fortune.yi.length || !Array.isArray(fortune.ji) || !fortune.ji.length) throw new Error('宜忌缺失：' + fortune.id);
+      FORTUNE_AXES.forEach(function (axis) {
+        const item = fortune.fortunes && fortune.fortunes[axis.key];
+        if (!item || !Number.isInteger(item.stars) || item.stars < 1 || item.stars > 5 || !item.note) throw new Error('运势缺失：' + fortune.id + '/' + axis.key);
+      });
+    });
+  }
+
+  /* ============================== 签筒构建 ============================== */
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const STICK_DRAFTS = [
+    { x: 152, y: 86, w: 26, h: 262, rot: -14.5, char: '安', accent: '#8E6B3D', amp: 11, rotAmp: 4.0, opacity: .82, order: 0 },
+    { x: 103, y: 70, w: 27, h: 272, rot: -7.8, char: '顺', accent: '#9E2A22', amp: 10, rotAmp: 3.4, opacity: 1, order: 1 },
+    { x: 221, y: 70, w: 27, h: 272, rot: 8.0, char: '宁', accent: '#9B763C', amp: 11, rotAmp: 3.2, opacity: 1, order: 2 },
+    { x: 133, y: 42, w: 28, h: 302, rot: -4.0, char: '吉', accent: '#A17B3F', amp: 15, rotAmp: 3.8, opacity: 1, order: 3 },
+    { x: 190, y: 38, w: 28, h: 302, rot: 3.8, char: '遂', accent: '#9D2A22', amp: 14, rotAmp: 3.5, opacity: 1, order: 4 },
+    { x: 163, y: 20, w: 28, h: 318, rot: -0.4, char: '签', accent: '#A32821', amp: 17, rotAmp: 2.9, opacity: 1, order: 5 }
+  ];
+
+  function createSvgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    Object.keys(attrs || {}).forEach(function (name) { el.setAttribute(name, attrs[name]); });
+    return el;
+  }
+
+  function buildTube() {
+    const layer = $('sticksLayer');
+    if (!layer) return;
+    const sorted = STICK_DRAFTS.slice().sort(function (a, b) { return a.order - b.order; });
+    sorted.forEach(function (stick, index) {
+      const position = createSvgEl('g', {
+        class: 'stick-pos',
+        transform: 'translate(' + stick.x + ' ' + stick.y + ') rotate(' + stick.rot + ' ' + (stick.w / 2) + ' ' + (stick.h / 2) + ')',
+        opacity: stick.opacity
+      });
+      const wobble = createSvgEl('g', { class: 'stick-wobble' });
+      wobble.style.setProperty('--i', String(index));
+      wobble.style.setProperty('--amp', String(stick.amp));
+      wobble.style.setProperty('--rot', String(stick.rotAmp));
+
+      // 签身
+      wobble.appendChild(createSvgEl('rect', {
+        x: 0, y: 0, width: stick.w, height: stick.h, rx: stick.w / 2,
+        fill: 'url(#stickGrad)', stroke: '#735028', 'stroke-width': 1.4
+      }));
+      // 左侧受光
+      wobble.appendChild(createSvgEl('rect', {
+        x: stick.w * .25, y: 10, width: stick.w * .14, height: stick.h * .52, rx: 2,
+        fill: '#FFF5DC', opacity: .36
+      }));
+      // 顶部切线
+      wobble.appendChild(createSvgEl('ellipse', {
+        cx: stick.w / 2, cy: 4.5, rx: stick.w / 2 - 2.2, ry: 3,
+        fill: '#F2DFBA', 'fill-opacity': .78, stroke: '#8D693C', 'stroke-width': .9
+      }));
+      // 朱砂签带
+      wobble.appendChild(createSvgEl('rect', {
+        x: 1, y: 27, width: stick.w - 2, height: 16, rx: 1.5, fill: stick.accent
+      }));
+      wobble.appendChild(createSvgEl('path', {
+        d: 'M1.5 26.5 H' + (stick.w - 1.5), stroke: '#E2BE77', 'stroke-width': 1.1, 'stroke-opacity': .9
+      }));
+      wobble.appendChild(createSvgEl('path', {
+        d: 'M1.5 43.5 H' + (stick.w - 1.5), stroke: '#E2BE77', 'stroke-width': 1.1, 'stroke-opacity': .78
+      }));
+      // 小菱形点饰
+      wobble.appendChild(createSvgEl('path', {
+        d: 'M' + (stick.w / 2) + ' 17 l2.4 2.4 -2.4 2.4 -2.4 -2.4 Z',
+        fill: '#9B2A21', opacity: .85
+      }));
+      // 签上汉字
+      const text = createSvgEl('text', {
+        x: stick.w / 2, y: 77, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+        'font-family': "'Kaiti SC','STKaiti','KaiTi','FangSong','SimSun',serif",
+        'font-weight': 700, 'font-size': 25.5, fill: '#7A221B'
+      });
+      text.textContent = stick.char;
+      wobble.appendChild(text);
+      // 竹节
+      wobble.appendChild(createSvgEl('path', {
+        d: 'M1.5 122 Q' + (stick.w / 2) + ' 129 ' + (stick.w - 1.5) + ' 122',
+        fill: 'none', stroke: '#865D31', 'stroke-width': 1.5, 'stroke-linecap': 'round', opacity: .72
+      }));
+      wobble.appendChild(createSvgEl('path', {
+        d: 'M1.5 232 Q' + (stick.w / 2) + ' 239 ' + (stick.w - 1.5) + ' 232',
+        fill: 'none', stroke: '#865D31', 'stroke-width': 1.5, 'stroke-linecap': 'round', opacity: .62
+      }));
+
+      position.appendChild(wobble);
+      layer.appendChild(position);
+    });
+  }
+
+  /* ============================== 界面状态 ============================== */
+
+  function updateDateUI() {
+    topDate.textContent = formatDateLong(new Date());
+    if (currentFortune) {
+      cardDate.textContent = todayKey.replace(/-/g, '.');
+      cardDate.setAttribute('datetime', todayKey);
+    }
+  }
+
+  function setActiveView(name) {
+    const isRitual = name === 'ritual';
+    ritualView.classList.toggle('is-active', isRitual);
+    resultView.classList.toggle('is-active', !isRitual);
+    ritualView.setAttribute('aria-hidden', String(!isRitual));
+    resultView.setAttribute('aria-hidden', String(isRitual));
+    ritualView.inert = !isRitual;
+    resultView.inert = isRitual;
+    document.body.dataset.view = name;
+  }
+
+  function resetRitualState() {
+    clearTimers();
+    pendingFortune = null;
+    currentFortune = null;
+    state = 'idle';
+    drawBtn.disabled = false;
+    drawBtn.removeAttribute('aria-busy');
+    drawBtnLabel.textContent = '开始求签';
+    tubeButton.disabled = false;
+    guideText.textContent = '诚心默念所求之事，点击求签';
+    guideSub.textContent = '轻闭双目 · 静心三息 · 轻摇签筒';
+    ritualView.dataset.phase = 'idle';
+    flyingStickText.textContent = '签';
+    lastAcc = null;
+    lastMotionAt = 0;
+    lastShakeAt = 0;
+
+    window.clearTimeout(copyResetTimer);
+    copyResetTimer = 0;
+    copyBtn.classList.remove('is-done');
+    copyBtnText.textContent = '复制签文';
+    copyBtn.removeAttribute('aria-busy');
+    saveBtn.disabled = false;
+    saveBtn.removeAttribute('aria-busy');
+    saveBtnText.textContent = '保存签文卡片';
+  }
+
+  function returnToRitual() {
+    resetRitualState();
+    setActiveView('ritual');
+  }
+
+  /* ============================== 签文渲染 ============================== */
+
+  function starMarkup(stars) {
+    let markup = '';
+    for (let i = 0; i < 5; i += 1) {
+      markup += i < stars ? '<span aria-hidden="true">★</span>' : '<span class="star-off" aria-hidden="true">★</span>';
+    }
+    return markup;
+  }
+
+  function tagsMarkup(items) {
+    return items.map(function (item) {
+      return '<span class="advice-tag">' + escapeHtml(item) + '</span>';
+    }).join('<span class="advice-dot" aria-hidden="true">·</span>');
+  }
+
+  function renderFortune(fortune, dateKey) {
+    const grade = GRADE_META[fortune.level] || GRADE_META['上上签'];
+    fortuneCard.dataset.grade = grade.key;
+    fortuneCard.style.setProperty('--grade-color', grade.color);
+
+    fortuneNumber.textContent = fortune.number;
+    gradeSealText.textContent = fortune.level;
+    gradeSeal.setAttribute('aria-label', '签的吉凶等级：' + fortune.level);
+    fortuneTitle.textContent = fortune.title;
+    fortuneReading.textContent = fortune.reading;
+    poemLines.innerHTML = fortune.poem.map(function (line) {
+      return '<span class="poem-line">' + escapeHtml(line) + '</span>';
+    }).join('');
+    poemSr.textContent = '签诗：' + fortune.poem.join('，') + '。';
+
+    fortunesEl.innerHTML = FORTUNE_AXES.map(function (axis) {
+      const item = fortune.fortunes[axis.key];
+      return (
+        '<div class="fortune-item">' +
+          '<div class="fortune-top">' +
+            '<span class="fortune-glyph" aria-hidden="true">' + axis.glyph + '</span>' +
+            '<span class="fortune-name">' + axis.label + '</span>' +
+            '<span class="fortune-stars" role="img" aria-label="' + item.stars + ' 星，满分 5 星">' + starMarkup(item.stars) + '</span>' +
+          '</div>' +
+          '<p class="fortune-note">' + escapeHtml(item.note) + '</p>' +
+        '</div>'
+      );
+    }).join('');
+
+    yiTags.innerHTML = tagsMarkup(fortune.yi);
+    jiTags.innerHTML = tagsMarkup(fortune.ji);
+    blessingText.textContent = fortune.blessing;
+    cardDate.textContent = dateKey.replace(/-/g, '.');
+    cardDate.setAttribute('datetime', dateKey);
+    cardBody.scrollTop = 0;
+  }
+
+  /* ============================== 求签流程 ============================== */
+
+  function startDraw(source) {
+    if (state !== 'idle') return;
+
+    state = 'drawing';
+    clearTimers();
+    pendingFortune = pickFortune();
+    flyingStickText.textContent = pendingFortune.level.replace('签', '');
+
+    drawBtn.disabled = true;
+    drawBtn.setAttribute('aria-busy', 'true');
+    drawBtnLabel.textContent = '正在诚心求签...';
+    tubeButton.disabled = true;
+    guideText.textContent = '凝神静气，心诚则灵';
+    guideSub.textContent = '竹签轻响 · 静候签来';
+    ritualView.dataset.phase = 'drawing';
+    lastAcc = null;
+    lastMotionAt = 0;
+    lastShakeAt = 0;
+    document.body.dataset.lastSource = source || 'button';
+
+    playShakeSfx();
+
+    schedule(function () {
+      if (!pendingFortune) return;
+      state = 'rising';
+      ritualView.dataset.phase = 'rising';
+      guideText.textContent = '签已出筒，静候揭晓';
+      guideSub.textContent = '心念已达 · 灵签将现';
+    }, DRAW_SHAKE_MS);
+
+    const chosen = pendingFortune;
+    schedule(function () {
+      if (!chosen) return;
+      revealFortune(chosen, true);
+    }, DRAW_SHAKE_MS + RISE_HOLD_MS);
+  }
+
+  function revealFortune(fortune, shouldPersist) {
+    clearTimers();
+    pendingFortune = null;
+    currentFortune = fortune;
+    renderFortune(fortune, todayKey);
+    if (shouldPersist) saveTodayRecord(fortune);
+    state = 'result';
+    setActiveView('result');
+    if (shouldPersist) playRevealChime();
+
+    if (shouldPersist) {
+      window.requestAnimationFrame(function () {
+        try { fortuneTitle.focus({ preventScroll: true }); } catch (error) { fortuneTitle.focus(); }
+      });
+    }
+  }
+
+  function handleReset() {
+    if (state === 'drawing' || state === 'rising') {
+      showToast('静候此签落定，再重新求签');
+      return;
+    }
+    const wasResult = state === 'result';
+    const hadRecord = wasResult || storageGet(STORAGE_KEY) !== null;
+    removeTodayRecord();
+    returnToRitual();
+    if (wasResult) {
+      window.requestAnimationFrame(function () {
+        try { drawBtn.focus({ preventScroll: true }); } catch (error) { drawBtn.focus(); }
+      });
+    }
+    showToast(hadRecord ? '今日签缘已重置，可重新求签' : '今日尚无签缘，请诚心求签');
+  }
+
+  function checkDateRollover() {
+    const nextKey = dateKeyOf(new Date());
+    if (nextKey === todayKey) return;
+    todayKey = nextKey;
+    updateDateUI();
+    if (state === 'result') {
+      removeTodayRecord();
+      returnToRitual();
+      showToast('新的一日已至，可再求一签');
+    }
+  }
+
+  /* ============================== 分享文本与复制 ============================== */
+
+  function starsText(stars) {
+    return '★'.repeat(stars) + '☆'.repeat(5 - stars);
+  }
+
+  function buildShareText(fortune, dateKey) {
+    const lines = [];
+    lines.push('【问签 · 每日一签】');
+    lines.push(fortune.number + ' · ' + fortune.level + ' · 《' + fortune.title + '》');
+    lines.push('');
+    const poem = fortune.poem.slice();
+    poem[poem.length - 1] = poem[poem.length - 1] + '。';
+    lines.push(poem.join('，'));
+    lines.push('');
+    lines.push('【签文浅释】');
+    lines.push(fortune.reading);
+    lines.push('');
+    lines.push('【今日运势】');
+    FORTUNE_AXES.forEach(function (axis) {
+      const item = fortune.fortunes[axis.key];
+      lines.push(axis.label + ' ' + starsText(item.stars) + '｜' + item.note);
+    });
+    lines.push('');
+    lines.push('【今日宜忌】');
+    lines.push('宜：' + fortune.yi.join(' · '));
+    lines.push('忌：' + fortune.ji.join(' · '));
+    lines.push('');
+    lines.push('今日签语：' + fortune.blessing);
+    lines.push('—— 问签 · 每日一签 · ' + dateKey + ' ——');
+    return lines.join('\n');
+  }
+
+  function legacyCopy(text) {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;';
+    document.body.appendChild(area);
+    let ok = false;
+    try {
+      area.focus();
+      area.select();
+      area.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy');
+    } catch (error) {
+      ok = false;
+    }
+    area.remove();
+    return ok;
+  }
+
+  async function copyToClipboard(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (error) { /* 无权限或被策略拦截时走降级方案 */ }
+    }
+    return legacyCopy(text);
+  }
+
+  async function handleCopy() {
+    if (!currentFortune) return;
+    copyBtn.setAttribute('aria-busy', 'true');
+    const text = buildShareText(currentFortune, todayKey);
+    const ok = await copyToClipboard(text);
+    copyBtn.removeAttribute('aria-busy');
+    if (!ok) {
+      showToast('复制未成功，请稍后再试');
+      return;
+    }
+    copyBtn.classList.add('is-done');
+    copyBtnText.textContent = '已复制签文';
+    showToast('签文已复制，可分享给牵挂的人');
+    window.clearTimeout(copyResetTimer);
+    copyResetTimer = window.setTimeout(function () {
+      copyBtn.classList.remove('is-done');
+      copyBtnText.textContent = '复制签文';
+      copyResetTimer = 0;
+    }, 1900);
+  }
+
+  /* ============================== 海报 Canvas 绘制 ============================== */
+
+  function hashString(input) {
+    let hash = 2166136261;
+    for (let i = 0; i < input.length; i += 1) {
+      hash ^= input.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return hash >>> 0;
+  }
+
+  function seededRandom(seed) {
+    let value = seed >>> 0;
+    return function () {
+      value = (value + 0x6D2B79F5) | 0;
+      let t = Math.imul(value ^ (value >>> 15), 1 | value);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function roundRectPath(ctx, x, y, w, h, radius) {
+    const r = Math.min(radius, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawTracked(ctx, text, x, y, spacing, align) {
+    const chars = Array.from(String(text));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    const widths = chars.map(function (ch) { return ctx.measureText(ch).width; });
+    const total = widths.reduce(function (sum, width) { return sum + width; }, 0) + spacing * Math.max(0, chars.length - 1);
+    let cursor = x;
+    if (align === 'center') cursor = x - total / 2;
+    else if (align === 'right') cursor = x - total;
+    for (let i = 0; i < chars.length; i += 1) {
+      ctx.fillText(chars[i], cursor, y);
+      cursor += widths[i] + spacing;
+    }
+    return total;
+  }
+
+  function drawTrackedMiddle(ctx, text, centerX, centerY, spacing) {
+    const chars = Array.from(String(text));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const widths = chars.map(function (ch) { return ctx.measureText(ch).width; });
+    const total = widths.reduce(function (sum, width) { return sum + width; }, 0) + spacing * Math.max(0, chars.length - 1);
+    let cursor = centerX - total / 2;
+    for (let i = 0; i < chars.length; i += 1) {
+      ctx.fillText(chars[i], cursor, centerY);
+      cursor += widths[i] + spacing;
+    }
+    return total;
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth) {
+    const noLineStart = '，。、；：！？）》”』…';
+    const chars = Array.from(String(text));
+    const lines = [];
+    let line = [];
+    chars.forEach(function (ch) {
+      if (line.length && ctx.measureText(line.join('') + ch).width > maxWidth) {
+        if (noLineStart.indexOf(ch) !== -1 && line.length > 1) {
+          const carry = line.pop();
+          lines.push(line.join(''));
+          line = [carry, ch];
+        } else {
+          lines.push(line.join(''));
+          line = [ch];
+        }
+      } else {
+        line.push(ch);
+      }
+    });
+    if (line.length) lines.push(line.join(''));
+    return lines;
+  }
+
+  function drawDiamond(ctx, cx, cy, half, fill, stroke) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(Math.PI / 4);
+    if (fill) { ctx.fillStyle = fill; ctx.fillRect(-half, -half, half * 2, half * 2); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.strokeRect(-half, -half, half * 2, half * 2); }
+    ctx.restore();
+  }
+
+  function drawCanvasSeal(ctx, options) {
+    const x = options.x;
+    const y = options.y;
+    const w = options.w;
+    const h = options.h;
+    const radius = options.radius === undefined ? 4 : options.radius;
+    const inset = options.inset === undefined ? 4 : options.inset;
+    ctx.save();
+    ctx.translate(x + w / 2, y + h / 2);
+    ctx.rotate(options.rotate || 0);
+    ctx.fillStyle = options.color;
+    roundRectPath(ctx, -w / 2, -h / 2, w, h, radius);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 246, 228, .58)';
+    ctx.lineWidth = Math.max(1.2, w * .045);
+    roundRectPath(ctx, -w / 2 + inset, -h / 2 + inset, w - inset * 2, h - inset * 2, Math.max(1, radius - 1.5));
+    ctx.stroke();
+    ctx.fillStyle = options.textColor || '#FFF7E8';
+    ctx.font = options.font;
+    drawTrackedMiddle(ctx, options.text, 0, 1, options.letterSpacing || 0);
+    ctx.restore();
+  }
+
+  function drawCornerBracketCanvas(ctx, x, y, sx, sy, len, color, lineWidth) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.lineCap = 'square';
+    ctx.beginPath();
+    ctx.moveTo(x + sx * 11, y + sy * len);
+    ctx.lineTo(x + sx * 11, y + sy * 11);
+    ctx.lineTo(x + sx * len, y + sy * 11);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPaperTexture(ctx, width, height, seed) {
+    const rand = seededRandom(seed);
+    ctx.save();
+    for (let i = 0; i < 3600; i += 1) {
+      const x = rand() * width;
+      const y = rand() * height;
+      const radius = .35 + rand() * 1.25;
+      const alpha = .016 + rand() * .038;
+      ctx.fillStyle = rand() > .56 ? 'rgba(92,68,42,' + alpha + ')' : 'rgba(255,252,244,' + alpha + ')';
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (let i = 0; i < 80; i += 1) {
+      const x = rand() * width;
+      const y = rand() * height;
+      const len = 12 + rand() * 42;
+      const tilt = (rand() - .5) * .9;
+      ctx.strokeStyle = 'rgba(108,84,54,' + (.018 + rand() * .03) + ')';
+      ctx.lineWidth = .55 + rand() * .6;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + len * .5, y + tilt * len * .35 + 2, x + len, y + tilt * len);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /**
+   * 原生 Canvas 绘制 1080 × 1440 的分享海报，返回 canvas。
+   * 全部字形使用系统中文字体，无外部图片 / CDN 依赖。
+   */
+  function drawPoster(fortune, dateKey) {
+    if (!fortune) throw new Error('缺少签文数据');
+    const W = 1080;
+    const H = 1440;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('当前浏览器不支持 Canvas 2D');
+
+    const grade = GRADE_META[fortune.level] || GRADE_META['上上签'];
+    const gradeColor = grade.color;
+    const kai = POSTER_FONT_KAI;
+    const serif = POSTER_FONT_SERIF;
+    const contentX = 112;
+    const contentRight = 968;
+    const contentWidth = contentRight - contentX;
+    const seed = hashString(dateKey + '|' + fortune.id + '|' + fortune.title);
+
+    function font(weight, size, family) { return weight + ' ' + size + 'px ' + family; }
+
+    // ---------- 宣纸底与光晕 ----------
+    ctx.fillStyle = '#F6F0E4';
+    ctx.fillRect(0, 0, W, H);
+    let gradient = ctx.createLinearGradient(0, 0, W, H);
+    gradient.addColorStop(0, 'rgba(253,249,241,.94)');
+    gradient.addColorStop(.48, 'rgba(246,239,226,.6)');
+    gradient.addColorStop(1, 'rgba(235,223,202,.9)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, W, H);
+
+    gradient = ctx.createRadialGradient(172, 120, 0, 172, 120, 740);
+    gradient.addColorStop(0, 'rgba(217,183,121,.18)');
+    gradient.addColorStop(.45, 'rgba(217,183,121,.06)');
+    gradient.addColorStop(1, 'rgba(217,183,121,0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, W, H);
+
+    gradient = ctx.createRadialGradient(1000, 1380, 20, 1000, 1380, 700);
+    gradient.addColorStop(0, 'rgba(50,58,48,.13)');
+    gradient.addColorStop(.55, 'rgba(50,58,48,.045)');
+    gradient.addColorStop(1, 'rgba(50,58,48,0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, W, H);
+
+    // 远山淡影
+    ctx.save();
+    ctx.fillStyle = 'rgba(44,44,44,.034)';
+    ctx.beginPath();
+    ctx.moveTo(0, 1342);
+    ctx.bezierCurveTo(180, 1244, 290, 1304, 420, 1262);
+    ctx.bezierCurveTo(560, 1212, 660, 1332, 820, 1292);
+    ctx.bezierCurveTo(940, 1262, 1000, 1302, 1080, 1282);
+    ctx.lineTo(1080, 1440);
+    ctx.lineTo(0, 1440);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 大字水印
+    ctx.save();
+    ctx.translate(540, 868);
+    ctx.rotate(-.095);
+    ctx.font = font(700, 640, kai);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(50,42,35,.032)';
+    ctx.fillText('籤', 0, 0);
+    ctx.restore();
+
+    // 四周压暗（纸边旧色）
+    gradient = ctx.createRadialGradient(540, 710, 350, 540, 720, 930);
+    gradient.addColorStop(0, 'rgba(95,70,38,0)');
+    gradient.addColorStop(.76, 'rgba(95,70,38,.034)');
+    gradient.addColorStop(1, 'rgba(95,70,38,.115)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, W, H);
+
+    drawPaperTexture(ctx, W, H, seed);
+
+    // ---------- 暗金画框与朱砂角 ----------
+    ctx.save();
+    ctx.strokeStyle = 'rgba(197,160,89,.86)';
+    ctx.lineWidth = 2.2;
+    ctx.strokeRect(30, 30, 1020, 1380);
+    ctx.strokeStyle = 'rgba(197,160,89,.42)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(41, 41, 998, 1358);
+    drawCornerBracketCanvas(ctx, 30, 30, 1, 1, 60, 'rgba(178,34,34,.74)', 3);
+    drawCornerBracketCanvas(ctx, 1050, 30, -1, 1, 60, 'rgba(178,34,34,.74)', 3);
+    drawCornerBracketCanvas(ctx, 30, 1410, 1, -1, 60, 'rgba(178,34,34,.74)', 3);
+    drawCornerBracketCanvas(ctx, 1050, 1410, -1, -1, 60, 'rgba(178,34,34,.74)', 3);
+    // 画框上下中点的小金菱
+    ctx.fillStyle = '#F6F0E4';
+    ctx.fillRect(527, 17, 26, 26);
+    drawDiamond(ctx, 540, 30, 7, '#C5A059', 'rgba(255,248,235,.7)');
+    ctx.fillRect(527, 1397, 26, 26);
+    drawDiamond(ctx, 540, 1410, 7, '#C5A059', 'rgba(255,248,235,.7)');
+    ctx.restore();
+
+    // ---------- 页眉：印、问签、日期 ----------
+    drawCanvasSeal(ctx, {
+      x: 424, y: 60, w: 54, h: 54, text: '問', font: font(700, 34, kai),
+      color: '#B22222', radius: 5, rotate: -.035, inset: 4.5
+    });
+    ctx.fillStyle = '#2B2722';
+    ctx.font = font(700, 35, kai);
+    drawTracked(ctx, '每日一签', 496, 97, 7, 'left');
+    ctx.fillStyle = 'rgba(44,44,44,.55)';
+    ctx.font = font(400, 19, serif);
+    drawTracked(ctx, dateKey.replace(/-/g, '.'), 576, 131, 3, 'center');
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(197,160,89,.56)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(118, 88); ctx.lineTo(388, 88);
+    ctx.moveTo(692, 88); ctx.lineTo(962, 88);
+    ctx.stroke();
+    drawDiamond(ctx, 396, 88, 3.5, '#B22222');
+    drawDiamond(ctx, 684, 88, 3.5, '#B22222');
+    ctx.strokeStyle = 'rgba(197,160,89,.42)';
+    ctx.beginPath();
+    ctx.moveTo(228, 173); ctx.lineTo(515, 173);
+    ctx.moveTo(565, 173); ctx.lineTo(852, 173);
+    ctx.stroke();
+    drawDiamond(ctx, 540, 173, 4.5, '#C5A059');
+    drawDiamond(ctx, 220, 173, 2.4, 'rgba(197,160,89,.72)');
+    drawDiamond(ctx, 860, 173, 2.4, 'rgba(197,160,89,.72)');
+    ctx.restore();
+
+    // ---------- 签号、签级、签题 ----------
+    ctx.fillStyle = '#27231F';
+    ctx.font = font(700, 48, kai);
+    drawTracked(ctx, fortune.number, 118, 279, 4, 'left');
+
+    drawCanvasSeal(ctx, {
+      x: 304, y: 230, w: 134, h: 64, text: fortune.level, font: font(700, 36, kai),
+      color: gradeColor, radius: 4, rotate: .024, letterSpacing: 4, inset: 4.5
+    });
+
+    ctx.fillStyle = 'rgba(44,44,44,.76)';
+    ctx.font = font(600, 34, kai);
+    drawTracked(ctx, fortune.title, 962, 278, 8, 'right');
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(197,160,89,.44)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(470, 262); ctx.lineTo(772, 262);
+    ctx.stroke();
+    drawDiamond(ctx, 463, 262, 3, 'rgba(197,160,89,.8)');
+    drawDiamond(ctx, 779, 262, 3, 'rgba(197,160,89,.8)');
+    ctx.restore();
+
+    // ---------- 签诗笺 ----------
+    const panelX = 106;
+    const panelY = 314;
+    const panelW = 868;
+    const panelH = 508;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(80,54,25,.12)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 10;
+    roundRectPath(ctx, panelX, panelY, panelW, panelH, 3);
+    gradient = ctx.createLinearGradient(panelX, panelY, panelX + panelW, panelY + panelH);
+    gradient.addColorStop(0, '#F4ECDD');
+    gradient.addColorStop(.52, '#EFE5D2');
+    gradient.addColorStop(1, '#E9DCC6');
+    ctx.fillStyle = gradient;
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    roundRectPath(ctx, panelX, panelY, panelW, panelH, 3);
+    ctx.strokeStyle = 'rgba(197,160,89,.82)';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    roundRectPath(ctx, panelX + 9, panelY + 9, panelW - 18, panelH - 18, 2);
+    ctx.strokeStyle = 'rgba(197,160,89,.38)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // 笺内朱砂小角
+    drawCornerBracketCanvas(ctx, panelX + 13, panelY + 13, 1, 1, 30, 'rgba(178,34,34,.5)', 2);
+    drawCornerBracketCanvas(ctx, panelX + panelW - 13, panelY + 13, -1, 1, 30, 'rgba(178,34,34,.5)', 2);
+    drawCornerBracketCanvas(ctx, panelX + 13, panelY + panelH - 13, 1, -1, 30, 'rgba(178,34,34,.5)', 2);
+    drawCornerBracketCanvas(ctx, panelX + panelW - 13, panelY + panelH - 13, -1, -1, 30, 'rgba(178,34,34,.5)', 2);
+
+    // 竖排界行
+    ctx.strokeStyle = 'rgba(197,160,89,.27)';
+    ctx.lineWidth = 1;
+    [387, 537, 687].forEach(function (x) {
+      ctx.beginPath();
+      ctx.moveTo(x, 354);
+      ctx.lineTo(x, 784);
+      ctx.stroke();
+    });
+
+    // 左侧“签诗”题签
+    ctx.fillStyle = 'rgba(44,44,44,.35)';
+    ctx.font = font(500, 20, kai);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('签', 158, 544);
+    ctx.fillText('诗', 158, 580);
+
+    // 右侧“心诚则灵”小联
+    ctx.fillStyle = 'rgba(44,44,44,.28)';
+    ctx.font = font(500, 19, kai);
+    ['心', '诚', '则', '灵'].forEach(function (ch, index) {
+      ctx.fillText(ch, 914, 490 + index * 34);
+    });
+
+    // 四列七言，自右向左
+    const columnCenters = [762, 612, 462, 312];
+    fortune.poem.forEach(function (line, columnIndex) {
+      const chars = Array.from(line);
+      chars.forEach(function (ch, charIndex) {
+        ctx.font = font(700, 57, kai);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#28241F';
+        ctx.fillText(ch, columnCenters[columnIndex], 382 + charIndex * 62);
+      });
+    });
+
+    // 左下小印
+    drawCanvasSeal(ctx, {
+      x: 150, y: 729, w: 44, h: 44, text: '诚', font: font(700, 27, kai),
+      color: '#B22222', radius: 4, rotate: -.06, inset: 3.5
+    });
+    ctx.restore();
+
+    // ---------- 签文浅释 ----------
+    ctx.save();
+    ctx.fillStyle = '#8F1F1D';
+    ctx.fillRect(contentX, 849, 4, 21);
+    ctx.font = font(600, 22, serif);
+    drawTracked(ctx, '签文浅释', 128, 868, 5, 'left');
+    ctx.strokeStyle = 'rgba(197,160,89,.4)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(262, 861);
+    ctx.lineTo(694, 861);
+    ctx.stroke();
+    drawDiamond(ctx, 704, 861, 3, 'rgba(197,160,89,.7)');
+    ctx.fillStyle = 'rgba(44,44,44,.46)';
+    ctx.font = font(500, 19, kai);
+    drawTracked(ctx, '以古意照见当下', 968, 867, 2, 'right');
+    ctx.restore();
+
+    const readTop = 903;
+    const readLineHeight = 39;
+    let readSize = 26;
+    ctx.font = font(400, readSize, serif);
+    let readLines = wrapCanvasText(ctx, fortune.reading, contentWidth);
+    while (readLines.length > 5 && readSize > 21) {
+      readSize -= 1;
+      ctx.font = font(400, readSize, serif);
+      readLines = wrapCanvasText(ctx, fortune.reading, contentWidth);
+    }
+    ctx.fillStyle = '#3B3731';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = font(400, readSize, serif);
+    readLines.forEach(function (line, index) {
+      ctx.fillText(line, contentX, readTop + index * readLineHeight);
+    });
+
+    // ---------- 四维运势 ----------
+    const fortunesTop = Math.max(1084, readTop + Math.max(0, readLines.length - 1) * readLineHeight + 43);
+    const boxH = 126;
+    const boxGap = 10;
+    const boxW = (contentWidth - boxGap * 3) / 4;
+
+    FORTUNE_AXES.forEach(function (axis, index) {
+      const item = fortune.fortunes[axis.key];
+      const x = contentX + index * (boxW + boxGap);
+      const centerX = x + boxW / 2;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,251,243,.46)';
+      roundRectPath(ctx, x, fortunesTop, boxW, boxH, 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(197,160,89,.36)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = gradeColor;
+      ctx.fillRect(centerX - 10, fortunesTop, 20, 2);
+
+      ctx.fillStyle = '#302B26';
+      ctx.font = font(700, 24, kai);
+      drawTracked(ctx, axis.label, centerX, fortunesTop + 35, 3, 'center');
+
+      // 五角星（实心表示星级，空星降为浅色）
+      const starStep = 23;
+      const starStart = centerX - (starStep * 5) / 2 + 1;
+      ctx.font = font(400, 21, POSTER_FONT_SANS);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let s = 0; s < 5; s += 1) {
+        ctx.fillStyle = s < item.stars ? '#B58A44' : '#D8CDBB';
+        ctx.fillText('★', starStart + starStep * s + starStep / 2, fortunesTop + 64);
+      }
+
+      ctx.font = font(400, 20, serif);
+      ctx.fillStyle = '#5C554D';
+      const noteLines = wrapCanvasText(ctx, item.note, boxW - 20).slice(0, 2);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      const firstBase = noteLines.length > 1 ? fortunesTop + 88 : fortunesTop + 99;
+      noteLines.forEach(function (line, lineIndex) {
+        ctx.fillText(line, centerX, firstBase + lineIndex * 23);
+      });
+      ctx.restore();
+    });
+
+    // ---------- 今日宜忌 ----------
+    const adviceTop = fortunesTop + boxH + 20;
+    function drawAdviceRow(y, label, items, color) {
+      drawCanvasSeal(ctx, {
+        x: contentX, y: y, w: 30, h: 30, text: label, font: font(700, 18, kai),
+        color: color, radius: 2, inset: 3.2
+      });
+      ctx.save();
+      ctx.font = font(400, 23, serif);
+      ctx.fillStyle = '#3D3832';
+      drawTracked(ctx, items.join('  ·  '), contentX + 43, y + 21, 1, 'left');
+      ctx.restore();
+    }
+    drawAdviceRow(adviceTop, '宜', fortune.yi, '#B22222');
+    drawAdviceRow(adviceTop + 42, '忌', fortune.ji, '#4C4741');
+
+    // ---------- 分隔线、签语、落款 ----------
+    const dividerY = adviceTop + 88;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(197,160,89,.4)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(contentX, dividerY);
+    ctx.lineTo(contentRight, dividerY);
+    ctx.stroke();
+    ctx.fillStyle = '#F8F2E7';
+    ctx.fillRect(524, dividerY - 9, 32, 18);
+    drawDiamond(ctx, 540, dividerY, 4.5, '#C5A059');
+    ctx.restore();
+
+    const footerBase = dividerY + 40;
+    ctx.save();
+    ctx.fillStyle = gradeColor;
+    ctx.fillRect(contentX, footerBase - 21, 4, 23);
+    ctx.fillStyle = '#6B5034';
+    ctx.font = font(600, 25, kai);
+    drawTracked(ctx, fortune.blessing, contentX + 16, footerBase, 3, 'left');
+
+    ctx.fillStyle = 'rgba(44,44,44,.46)';
+    ctx.font = font(400, 18, serif);
+    drawTracked(ctx, '问签 · 每日一签', contentRight, footerBase - 1, 2, 'right');
+    ctx.restore();
+
+    return canvas;
+  }
+
+  function canvasToBlob(canvas) {
+    return new Promise(function (resolve) {
+      if (typeof canvas.toBlob !== 'function') { resolve(null); return; }
+      try {
+        canvas.toBlob(function (blob) { resolve(blob || null); }, 'image/png');
+      } catch (error) { resolve(null); }
+    });
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.rel = 'noopener';
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { window.URL.revokeObjectURL(url); }, 6000);
+  }
+
+  async function handleSave() {
+    if (!currentFortune || saveBtn.disabled) return;
+    saveBtn.disabled = true;
+    saveBtn.setAttribute('aria-busy', 'true');
+    saveBtnText.textContent = '正在绘制...';
+    // 给浏览器一帧时间把按钮状态画出来，再开始同步 Canvas 绘制
+    await new Promise(function (resolve) {
+      window.requestAnimationFrame(function () { window.setTimeout(resolve, 24); });
+    });
+    try {
+      const canvas = drawPoster(currentFortune, todayKey);
+      const blob = await canvasToBlob(canvas);
+      const filename = '问签_' + currentFortune.number + '_' + todayKey + '.png';
+      if (blob) {
+        downloadBlob(blob, filename);
+      } else {
+        const link = document.createElement('a');
+        link.href = canvas.toDataURL('image/png');
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+      showToast('签文卡片已保存，可分享给牵挂的人');
+    } catch (error) {
+      if (window.console && console.error) console.error('[问签] 海报生成失败：', error);
+      showToast('卡片生成未成功，请稍后再试');
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.removeAttribute('aria-busy');
+      saveBtnText.textContent = '保存签文卡片';
+    }
+  }
+
+  /* ============================== Web Audio 竹声 ============================== */
+
+  function getAudioEngine() {
+    if (!soundOn) return null;
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return null;
+    try {
+      if (!audioCtx) {
+        audioCtx = new AudioCtor();
+        sfxBus = audioCtx.createGain();
+        sfxBus.gain.value = .8;
+        sfxBus.connect(audioCtx.destination);
+
+        const length = Math.max(1, Math.floor(audioCtx.sampleRate * .07));
+        noiseBuffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < length; i += 1) {
+          const decay = Math.pow(1 - i / length, 2.6);
+          data[i] = (Math.random() * 2 - 1) * decay;
+        }
+      }
+      if (audioCtx.state === 'suspended') {
+        const promise = audioCtx.resume();
+        if (promise && typeof promise.catch === 'function') promise.catch(function () {});
+      }
+      if (sfxBus) sfxBus.gain.value = soundOn ? .8 : 0;
+      return audioCtx;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  // 单次竹签碰撞：两根衰减木质泛音 + 一小段带通噪声
+  function scheduleClack(ctx, when, volume, pitch) {
+    if (!ctx || !sfxBus) return;
+    const t = Math.max(ctx.currentTime, when);
+    const out = ctx.createGain();
+    out.gain.value = volume;
+    out.connect(sfxBus);
+
+    const body = ctx.createOscillator();
+    const bodyGain = ctx.createGain();
+    body.type = 'triangle';
+    body.frequency.setValueAtTime(1380 * pitch, t);
+    body.frequency.exponentialRampToValueAtTime(770 * pitch, t + .048);
+    bodyGain.gain.setValueAtTime(.0001, t);
+    bodyGain.gain.exponentialRampToValueAtTime(.86, t + .004);
+    bodyGain.gain.exponentialRampToValueAtTime(.0001, t + .092);
+    body.connect(bodyGain).connect(out);
+    body.start(t);
+    body.stop(t + .115);
+
+    const bamboo = ctx.createOscillator();
+    const bambooGain = ctx.createGain();
+    bamboo.type = 'sine';
+    bamboo.frequency.setValueAtTime(2050 * pitch, t);
+    bamboo.frequency.exponentialRampToValueAtTime(1510 * pitch, t + .032);
+    bambooGain.gain.setValueAtTime(.0001, t);
+    bambooGain.gain.exponentialRampToValueAtTime(.36, t + .002);
+    bambooGain.gain.exponentialRampToValueAtTime(.0001, t + .058);
+    bamboo.connect(bambooGain).connect(out);
+    bamboo.start(t);
+    bamboo.stop(t + .08);
+
+    if (noiseBuffer) {
+      const noise = ctx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1820 * pitch;
+      filter.Q.value = 1.05;
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.value = .62;
+      noise.connect(filter).connect(noiseGain).connect(out);
+      noise.start(t);
+    }
+  }
+
+  function playShakeSfx() {
+    const ctx = getAudioEngine();
+    if (!ctx) return;
+    const start = ctx.currentTime + .06;
+    let offset = 0;
+    let count = 0;
+    while (offset < 1.46 && count < 20) {
+      scheduleClack(ctx, start + offset, .034 + Math.random() * .034, .82 + Math.random() * .42);
+      offset += .08 + Math.random() * .115;
+      count += 1;
+    }
+    // 摇晃收势：一根竹签落定的清响
+    scheduleClack(ctx, start + 1.59, .072, .9);
+    scheduleClack(ctx, start + 1.65, .032, 1.13);
+  }
+
+  function playRevealChime() {
+    const ctx = getAudioEngine();
+    if (!ctx) return;
+    const notes = [[523.25, 0], [659.25, .13], [783.99, .26], [1046.5, .42]];
+    notes.forEach(function (note) {
+      const frequency = note[0];
+      const t = ctx.currentTime + .04 + note[1];
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(.0001, t);
+      gain.gain.exponentialRampToValueAtTime(.032, t + .025);
+      gain.gain.exponentialRampToValueAtTime(.0001, t + 1.45);
+      gain.connect(sfxBus);
+
+      const tone = ctx.createOscillator();
+      tone.type = 'sine';
+      tone.frequency.value = frequency;
+      tone.connect(gain);
+      tone.start(t);
+      tone.stop(t + 1.5);
+
+      const overtone = ctx.createOscillator();
+      overtone.type = 'sine';
+      overtone.frequency.value = frequency * 2.004;
+      const overtoneGain = ctx.createGain();
+      overtoneGain.gain.value = .15;
+      overtone.connect(overtoneGain).connect(gain);
+      overtone.start(t);
+      overtone.stop(t + 1.1);
+    });
+  }
+
+  function applySoundUI() {
+    soundBtn.setAttribute('aria-pressed', String(soundOn));
+    soundBtn.setAttribute('aria-label', soundOn ? '关闭竹声音效' : '开启竹声音效');
+    soundBtn.title = soundOn ? '竹声音效：开（点击静音）' : '竹声音效：关（点击开启）';
+    soundText.textContent = soundOn ? '竹声 · 开' : '竹声 · 关';
+  }
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    storageSet(SOUND_KEY, soundOn ? 'on' : 'off');
+    applySoundUI();
+    if (soundOn) {
+      getAudioEngine();
+      scheduleClack(audioCtx, audioCtx ? audioCtx.currentTime + .02 : 0, .044, 1.06);
+      showToast('竹声音效已开启');
+    } else {
+      if (audioCtx && sfxBus) {
+        try { sfxBus.gain.value = 0; } catch (error) { /* 忽略 */ }
+      }
+      showToast('已静音，静心求签');
+    }
+  }
+
+  /* ============================== 摇一摇 ============================== */
+
+  function motionSupported() { return typeof window.DeviceMotionEvent !== 'undefined'; }
+
+  function motionNeedsPermission() {
+    return motionSupported() && typeof window.DeviceMotionEvent.requestPermission === 'function';
+  }
+
+  function isCoarsePointer() {
+    return (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints || 0) > 0;
+  }
+
+  function attachMotion() {
+    if (motionAttached) return;
+    window.addEventListener('devicemotion', handleDeviceMotion, { passive: true });
+    motionAttached = true;
+    motionBtn.classList.add('is-ready');
+    motionBtn.setAttribute('aria-label', '摇一摇已就绪，轻摇手机即可求签');
+    motionText.textContent = '摇一摇已就绪 · 轻摇手机求签';
+  }
+
+  function handleDeviceMotion(event) {
+    if (state !== 'idle') return;
+    const acc = event.accelerationIncludingGravity || event.acceleration;
+    if (!acc || acc.x === null || acc.x === undefined) return;
+    const now = performance.now();
+    if (now - lastMotionAt < 80) return;
+    lastMotionAt = now;
+    const previous = lastAcc;
+    lastAcc = { x: acc.x, y: acc.y, z: acc.z };
+    if (!previous) return;
+    const delta = Math.abs(acc.x - previous.x) + Math.abs(acc.y - previous.y) + Math.abs(acc.z - previous.z);
+    if (delta > 26 && now - lastShakeAt > 1500) {
+      lastShakeAt = now;
+      startDraw('shake');
+    }
+  }
+
+  function initMotion() {
+    if (!motionSupported()) return;
+    if (!motionNeedsPermission() && isCoarsePointer()) attachMotion();
+  }
+
+  function handleMotionButton() {
+    if (state !== 'idle') return;
+    if (motionNeedsPermission()) {
+      try {
+        window.DeviceMotionEvent.requestPermission().then(function (result) {
+          if (result === 'granted') {
+            attachMotion();
+            showToast('摇一摇已开启，轻摇手机即可求签');
+          } else {
+            showToast('未获得运动权限，可点击签筒或「开始求签」');
+          }
+        }).catch(function () {
+          showToast('无法开启摇一摇，请点击签筒求签');
+        });
+      } catch (error) {
+        showToast('无法开启摇一摇，请点击签筒求签');
+      }
+      return;
+    }
+    if (isCoarsePointer()) {
+      attachMotion();
+      showToast('请轻摇手机，即可触发求签');
+    } else {
+      showToast('请在手机上轻摇，或直接点击签筒求签');
+    }
+  }
+
+  /* ============================== 事件与初始化 ============================== */
+
+  function bindEvents() {
+    drawBtn.addEventListener('click', function () { startDraw('button'); });
+    tubeButton.addEventListener('click', function () { startDraw('tube'); });
+    motionBtn.addEventListener('click', handleMotionButton);
+    resetBtn.addEventListener('click', handleReset);
+    soundBtn.addEventListener('click', toggleSound);
+    copyBtn.addEventListener('click', handleCopy);
+    saveBtn.addEventListener('click', handleSave);
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) checkDateRollover();
+    });
+    window.addEventListener('focus', checkDateRollover);
+    window.setInterval(checkDateRollover, 30000);
+  }
+
+  function init() {
+    validateData();
+    buildTube();
+    bindEvents();
+    todayKey = dateKeyOf(new Date());
+    applySoundUI();
+    initMotion();
+
+    const saved = readTodayRecord();
+    const savedFortune = saved ? FORTUNES.find(function (item) { return item.id === saved.fortuneId; }) : null;
+
+    if (savedFortune) {
+      currentFortune = savedFortune;
+      state = 'result';
+      renderFortune(savedFortune, todayKey);
+      setActiveView('result');
+      updateDateUI();
+    } else {
+      returnToRitual();
+      setActiveView('ritual');
+      updateDateUI();
+    }
+
+    // 等首帧样式就绪后再拉开帷幕，让入场动画从完整起点开始
+    window.requestAnimationFrame(function () {
+      document.body.classList.remove('is-booting');
+      document.body.classList.add('is-ready');
+    });
+  }
+
+  // 调试 / 自动化测试可读取的轻量接口（不影响正常使用）
+  window.WenQian = Object.freeze({
+    version: '1.0.0',
+    fortunes: FORTUNES,
+    axes: FORTUNE_AXES,
+    getState: function () {
+      return {
+        phase: state,
+        todayKey: todayKey,
+        fortuneId: currentFortune ? currentFortune.id : null,
+        pendingId: pendingFortune ? pendingFortune.id : null,
+        soundOn: soundOn,
+        motionAttached: motionAttached
+      };
+    },
+    startDraw: startDraw,
+    resetToday: handleReset,
+    buildShareText: buildShareText,
+    renderPoster: drawPoster,
+    revealFortune: function (id) {
+      const fortune = FORTUNES.find(function (item) { return item.id === Number(id); });
+      if (!fortune) throw new Error('未知签号：' + id);
+      revealFortune(fortune, false);
+    }
+  });
+
+  init();
+})();
+  </script>
+</body>
+</html>
