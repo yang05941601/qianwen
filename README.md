@@ -6,7 +6,7 @@
 
 ## 在线体验
 
-- **GitHub Pages（推荐）**：<https://yang05941601.github.io/wenqian/>
+- **GitHub Pages（推荐）**：<https://yang05941601.github.io/qianwen/>
 - **Cloudflare Workers 镜像**：<https://wenqian.wy1815084276.workers.dev/>（海外节点，国内部分网络可能不稳定）
 - **本地运行**：直接双击打开 `index.html` 即可，无需安装或构建。
 
