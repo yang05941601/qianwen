@@ -322,7 +322,12 @@ const LOGIN_WINDOW_MS = 10 * 60 * 1000;
 const LOGIN_MAX_FAILURES = 8;
 
 function loginKey(req, usernameKey) {
-  const ip = (req.socket.remoteAddress || '').replace(/^::ffff:/, '');
+  // 线上只监听 127.0.0.1，由 Nginx 用 $remote_addr 覆盖写入 X-Real-IP。
+  // 不直接信任 X-Forwarded-For，避免客户端伪造来源绕过登录限速。
+  const realIp = req.headers['x-real-ip'];
+  const ip = (typeof realIp === 'string' && realIp.trim())
+    ? realIp.trim().slice(0, 64)
+    : (req.socket.remoteAddress || '').replace(/^::ffff:/, '');
   return `${ip}|${usernameKey || ''}`;
 }
 
